@@ -1,0 +1,103 @@
+# ==============================================================================
+# ProjectAbyss - ROS 2 Workspace .gitignore
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. ROS 2 Workspace Build & Log Artifacts (绝对不能提交)
+# ------------------------------------------------------------------------------
+build/
+install/
+log/
+*~
+
+# ------------------------------------------------------------------------------
+# 2. Python Specific (abyss_base 及后续 Python 节点)
+# ------------------------------------------------------------------------------
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+env/
+venv/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Pytest / coverage reports
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*,cover
+.hypothesis/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# ------------------------------------------------------------------------------
+# 3. C++ Specific (为未来集成 thruster_manager 等 C++ 包预留)
+# ------------------------------------------------------------------------------
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.dylib
+*.dll
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# ------------------------------------------------------------------------------
+# 4. OS & IDE Specific
+# ------------------------------------------------------------------------------
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# VS Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# CLion / JetBrains IDEs
+.idea/
+cmake-build-*/
+
+# ROS 2 colcon specific hidden files
+.colcon_*
