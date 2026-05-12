@@ -24,6 +24,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'ekf_node = abyss_filter.ekf_node:main'
         ],
     },
 )
