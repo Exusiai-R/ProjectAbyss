@@ -1,48 +1,58 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
-from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.actions import ExecuteProcess, SetEnvironmentVariable, TimerAction # 引入定时器
 from launch_ros.actions import Node
 
 def generate_launch_description():
     pkg_name = 'abyss_description'
-    pkg_path = get_package_share_directory(pkg_name)
+    pkg_share = get_package_share_directory(pkg_name)
     
-    # 1. 读取 URDF
-    urdf_file = os.path.join(pkg_path, 'urdf', 'ROS_o1.urdf')
-    with open(urdf_file, 'r') as infp:
-        robot_description_raw = infp.read()
+    # 【注意】确保这里的路径和你电脑上一致
+    world_path = '/home/exusiai/Desktop/ProjectAbyss/src/abyss_description/worlds/abyss.world'
+    urdf_path = os.path.join(pkg_share, 'urdf', 'ROS_o1.urdf') # 确认文件名是 ROS_o3
 
-    # 2. 【核心大招】将 package:// 替换为本地绝对路径 file://
-    # 这将彻底绕过 Gazebo 找不到包路径的千年老 Bug
-    robot_description_raw = robot_description_raw.replace(
-        f'package://{pkg_name}', 
-        f'file://{pkg_path}'
+    with open(urdf_path, 'r') as infp:
+        robot_desc = infp.read().replace(f'package://{pkg_name}', f'file://{pkg_share}')
+
+    env_actions = [
+        SetEnvironmentVariable('QT_QPA_PLATFORM', 'xcb'),
+        SetEnvironmentVariable('WAYLAND_DISPLAY', ''),
+        SetEnvironmentVariable('GAZEBO_MODEL_DATABASE_URI', ''),
+        SetEnvironmentVariable('GAZEBO_RESOURCE_PATH', f'/usr/share/gazebo-11:{pkg_share}:{os.path.dirname(world_path)}'),
+        SetEnvironmentVariable('GAZEBO_MODEL_PATH', f'/usr/share/gazebo-11/models:{os.path.join(pkg_share, "..")}'),
+    ]
+
+    # 1. 启动 Gazebo 后端
+    start_gzserver = ExecuteProcess(
+        cmd=['gzserver', '--verbose', '-s', 'libgazebo_ros_init.so', '-s', 'libgazebo_ros_factory.so', world_path],
+        output='screen'
     )
 
-    # 3. 启动 Gazebo
-    gazebo = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource([os.path.join(
-            get_package_share_directory('gazebo_ros'), 'launch', 'gazebo.launch.py')]),
-    )
-
-    # 4. 产生实体 (在 1.5 米高空生成，防止卡入地下)
-    spawn_entity = Node(package='gazebo_ros', executable='spawn_entity.py',
-                        arguments=['-topic', 'robot_description',
-                                   '-entity', 'abyss_rov',
-                                   '-z', '1.5'],
-                        output='screen')
-
-    node_robot_state_publisher = Node(
+    # 2. 状态发布器
+    robot_state_publisher = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
         output='screen',
-        parameters=[{'robot_description': robot_description_raw}]
+        parameters=[{'robot_description': robot_desc, 'use_sim_time': True}]
     )
 
-    return LaunchDescription([
-        gazebo,
-        node_robot_state_publisher,
-        spawn_entity,
+    # 3. 【核心修复】给生成实体节点加 5 秒延时
+    # 确保 Gazebo 已经彻底刷完 Loading world 日志后再开始生成
+    spawn_entity = TimerAction(
+        period=5.0,
+        actions=[
+            Node(
+                package='gazebo_ros',
+                executable='spawn_entity.py',
+                arguments=['-topic', 'robot_description', '-entity', 'abyss_rov', '-z', '-0.5'],
+                output='screen'
+            )
+        ]
+    )
+
+    return LaunchDescription(env_actions + [
+        start_gzserver,
+        robot_state_publisher,
+        spawn_entity
     ])

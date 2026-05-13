@@ -15,7 +15,7 @@ class UDPDriverNode(Node):
         # 绑定上位机（此电脑）的 IP 和 监听端口
         # "0.0.0.0" 表示监听所有网卡，如果在固定局域网，建议写死上位机的静态IP (如 "192.168.1.100")
         self.local_ip = "0.0.0.0" 
-        self.local_port = 8080    
+        self.local_port = 8080
         
         # --- 2. 初始化 ROS 2 发布者 ---
         # 参考 smarc2 架构，发布原始 IMU 和深度数据，准备喂给后期的 EKF 节点
