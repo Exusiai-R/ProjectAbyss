@@ -3,9 +3,9 @@
 
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00014867 -0.0024735 0.004097" rpy="0 0 0" />
+      <origin xyz="0.004097477 0.000148676 -0.002473506" rpy="0 0 0" />
       <mass value="2.7134332" />
-      <inertia ixx="0.016" ixy="0" ixz="0" iyy="0.016" iyz="0" izz="0.004" />
+      <inertia ixx="0.004" ixy="0" ixz="0" iyy="0.016" iyz="0" izz="0.016" />
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
@@ -30,8 +30,8 @@
       <material name=""><color rgba="0.3 0.3 0.3 1" /></material>
     </visual>
   </link>
-  <joint name="s1_joint" type="continuous">
-    <origin xyz="-0.1496 -0.1096 -0.006" rpy="3.14159265358979 0 0" />
+  <joint name="thruster_s1" type="continuous">
+    <origin xyz="0.1096 -0.1496 -0.006" rpy="3.14159265358979 0 1.5707963267949" />
     <parent link="base_link" /><child link="s1_link" /><axis xyz="0 0 -1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
@@ -48,8 +48,8 @@
       <material name=""><color rgba="0.3 0.3 0.3 1" /></material>
     </visual>
   </link>
-  <joint name="s2_joint" type="continuous">
-    <origin xyz="-0.1496 0.1054 -0.0062" rpy="3.14159265358979 0 0" />
+  <joint name="thruster_s2" type="continuous">
+    <origin xyz="-0.1054 -0.1496 -0.0062" rpy="3.14159265358979 0 1.5707963267949" />
     <parent link="base_link" /><child link="s2_link" /><axis xyz="0 0 -1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
@@ -66,8 +66,8 @@
       <material name=""><color rgba="0.3 0.3 0.3 1" /></material>
     </visual>
   </link>
-  <joint name="s3_joint" type="continuous">
-    <origin xyz="0.1496 -0.109898 -0.006" rpy="3.14159265358979 0 0" />
+  <joint name="thruster_s3" type="continuous">
+    <origin xyz="0.1098986 0.1496 -0.006" rpy="3.14159265358979 0 1.5707963267949" />
     <parent link="base_link" /><child link="s3_link" /><axis xyz="0 0 -1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
@@ -84,8 +84,8 @@
       <material name=""><color rgba="0.3 0.3 0.3 1" /></material>
     </visual>
   </link>
-  <joint name="s4_joint" type="continuous">
-    <origin xyz="0.1496 0.105101 -0.0062" rpy="3.14159265358979 0 0" />
+  <joint name="thruster_s4" type="continuous">
+    <origin xyz="-0.1051014 0.1496 -0.0062" rpy="3.14159265358979 0 1.5707963267949" />
     <parent link="base_link" /><child link="s4_link" /><axis xyz="0 0 -1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
@@ -102,8 +102,8 @@
       <material name=""><color rgba="0.3 0.3 0.3 1" /></material>
     </visual>
   </link>
-  <joint name="l1_joint" type="continuous">
-    <origin xyz="0.112 -0.0085 0" rpy="1.5707963267949 0 0" />
+  <joint name="thruster_l1" type="continuous">
+    <origin xyz="0.0085 0.112 0" rpy="1.5707963267949 0 1.5707963267949" />
     <parent link="base_link" /><child link="l1_link" /><axis xyz="0 0 1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
@@ -120,8 +120,8 @@
       <material name=""><color rgba="0.3 0.3 0.3 1" /></material>
     </visual>
   </link>
-  <joint name="l2_joint" type="continuous">
-    <origin xyz="-0.112 -0.0085 0" rpy="1.5707963267949 0 0" />
+  <joint name="thruster_l2" type="continuous">
+    <origin xyz="0.0085 -0.112 0" rpy="1.5707963267949 0 1.5707963267949" />
     <parent link="base_link" /><child link="l2_link" /><axis xyz="0 0 1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
@@ -154,7 +154,7 @@
       <link name="base_link">
         <neutrally_buoyant>0</neutrally_buoyant>
         <volume>0.0030734</volume>
-        <center_of_buoyancy>0 0 0.15</center_of_buoyancy>
+        <center_of_buoyancy>0.004097 0.000148 0.15</center_of_buoyancy>
 
         <hydrodynamic_model>
           <type>fossen</type>
@@ -174,6 +174,43 @@
           </quadratic_damping>
         </hydrodynamic_model>
       </link>
+    </plugin>
+  </gazebo>
+
+  <gazebo>
+    <plugin name="gazebo_ros_force_s1" filename="libgazebo_ros_force.so">
+      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_s1</remapping></ros>
+      <link_name>s1_link</link_name><force_frame>link</force_frame>
+    </plugin>
+  </gazebo>
+  <gazebo>
+    <plugin name="gazebo_ros_force_s2" filename="libgazebo_ros_force.so">
+      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_s2</remapping></ros>
+      <link_name>s2_link</link_name><force_frame>link</force_frame>
+    </plugin>
+  </gazebo>
+  <gazebo>
+    <plugin name="gazebo_ros_force_s3" filename="libgazebo_ros_force.so">
+      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_s3</remapping></ros>
+      <link_name>s3_link</link_name><force_frame>link</force_frame>
+    </plugin>
+  </gazebo>
+  <gazebo>
+    <plugin name="gazebo_ros_force_s4" filename="libgazebo_ros_force.so">
+      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_s4</remapping></ros>
+      <link_name>s4_link</link_name><force_frame>link</force_frame>
+    </plugin>
+  </gazebo>
+  <gazebo>
+    <plugin name="gazebo_ros_force_l1" filename="libgazebo_ros_force.so">
+      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_l1</remapping></ros>
+      <link_name>l1_link</link_name><force_frame>link</force_frame>
+    </plugin>
+  </gazebo>
+  <gazebo>
+    <plugin name="gazebo_ros_force_l2" filename="libgazebo_ros_force.so">
+      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_l2</remapping></ros>
+      <link_name>l2_link</link_name><force_frame>link</force_frame>
     </plugin>
   </gazebo>
 
