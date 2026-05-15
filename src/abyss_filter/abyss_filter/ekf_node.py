@@ -44,23 +44,33 @@ class AUVStateEstimatorNode(Node):
         # 初始化协方差参数 (可调参)
         self.Q = np.eye(12) * 0.05  # 过程噪声
         self.R_depth = np.array([[0.1]]) # 深度计测量噪声
-        self.R_imu = np.eye(6) * 0.02    # IMU 测量噪声
+        self.R_imu = np.eye(6) * 0.1    # IMU 测量噪声
         
         self.last_time = self.get_clock().now()
 
         # 订阅者
-        self.create_subscription(Float32, '/depth/data_raw', self.depth_callback, 10)
-        self.create_subscription(Imu, '/imu/data_raw', self.imu_callback, 10)
+        self.create_subscription(Odometry, '/abyss/depth/data_raw', self.depth_callback, 10)
+        self.create_subscription(Imu, '/abyss/imu/data_raw', self.imu_callback, 10)
 
         # 发布者
         self.odom_pub = self.create_publisher(Odometry, '/odometry/filtered', 10)
 
     def depth_callback(self, msg):
+        # 1. 触发预测步
         self.do_predict()
-        # 更新深度
-        z = np.array([[msg.data]])
+        
+        # 2. 从 Odometry 中提取带噪声的 Z 轴位置
+        noisy_z = msg.pose.pose.position.z
+        
+        # 3. 构造观测矩阵并更新 EKF
+        z = np.array([[noisy_z]])
         self.ekf.update(z, h_depth, H_jac_depth, self.R_depth)
+        
+        # 4. 发布滤波后的里程计
         self.publish_odom()
+        
+        # 5. 打印对比日志
+        self.get_logger().info(f"Depth -> Noisy Sensor: {noisy_z:.3f} m  |  EKF Filtered: {self.ekf.x[2,0]:.3f} m")
 
     def imu_callback(self, msg):
         self.do_predict()

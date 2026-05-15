@@ -129,19 +129,39 @@
   <gazebo reference="base_link">
     <sensor name="imu_sensor" type="imu">
       <always_on>true</always_on>
-      <update_rate>100</update_rate>
-      <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
-        <ros><remapping>~/out:=/imu/data_raw</remapping></ros>
+      <update_rate>100.0</update_rate> <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+        <ros>
+          <namespace>/abyss</namespace>
+          <remapping>~/out:=imu/data_raw</remapping>
+        </ros>
+        <initial_orientation_as_reference>false</initial_orientation_as_reference>
       </plugin>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.005</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.005</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.005</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
     </sensor>
   </gazebo>
 
   <gazebo>
     <plugin name="depth_sensor_plugin" filename="libgazebo_ros_p3d.so">
-      <ros><namespace>/abyss</namespace><remapping>odom:=/depth/data_ground_truth</remapping></ros>
+      <ros>
+        <namespace>/abyss</namespace>
+        <remapping>odom:=depth/data_raw</remapping>
+      </ros>
       <body_name>base_link</body_name>
       <frame_name>world</frame_name>
-      <update_rate>20</update_rate>
+      <update_rate>20.0</update_rate> <xyz_offset>0 0 0</xyz_offset>
+      <rpy_offset>0 0 0</rpy_offset>
+      <gaussian_noise>0.01</gaussian_noise>
     </plugin>
   </gazebo>
 
@@ -153,7 +173,7 @@
 
       <link name="base_link">
         <neutrally_buoyant>0</neutrally_buoyant>
-        <volume>0.0030734</volume>
+        <volume>0.0040734</volume>
         <center_of_buoyancy>0.004097 0.000148 0.15</center_of_buoyancy>
 
         <hydrodynamic_model>
@@ -212,6 +232,17 @@
       <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_l2</remapping></ros>
       <link_name>l2_link</link_name><force_frame>link</force_frame>
     </plugin>
+  </gazebo>
+  <gazebo>
+  <plugin name="gazebo_ros_p3d" filename="libgazebo_ros_p3d.so">
+    <ros>
+      <namespace>/abyss/truth</namespace>
+      <remapping>odom:=ground_truth</remapping>
+    </ros>
+    <body_name>base_link</body_name>
+    <frame_name>world</frame_name>
+    <update_rate>50.0</update_rate>
+  </plugin>
   </gazebo>
 
 </robot>

@@ -12,21 +12,14 @@ def generate_launch_description():
 
     return LaunchDescription([
         # --- 机器人状态发布器 (广播真实的 3D 模型给全网) ---
-        Node(
-            package='robot_state_publisher',
-            executable='robot_state_publisher',
-            name='robot_state_publisher',
-            output='screen',
-            parameters=[{'robot_description': robot_description_raw}]
-        ),
 
-        # --- 感知层：UDP 驱动 ---
-        Node(
-            package='abyss_base',
-            executable='udp_driver',
-            name='abyss_udp_driver',
-            output='screen'
-        ),
+        # # --- 感知层：UDP 驱动 ---
+        # Node(
+        #     package='abyss_base',
+        #     executable='udp_driver',
+        #     name='abyss_udp_driver',
+        #     output='screen'
+        # ),
 
         # --- 滤波层：EKF ---
         Node(
@@ -71,6 +64,14 @@ def generate_launch_description():
             package='abyss_base',
             executable='gz_translator',
             name='gz_translator',
+            output='screen'
+        ),
+
+        # 5. 控制层：闭环 PID
+        Node(
+            package='abyss_control',
+            executable='pid_controller',
+            name='pid_controller',
             output='screen'
         )
     ])
