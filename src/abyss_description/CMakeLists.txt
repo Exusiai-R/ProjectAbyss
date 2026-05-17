@@ -24,7 +24,7 @@ if(BUILD_TESTING)
 endif()
 
 
-install(DIRECTORY launch urdf meshes
+install(DIRECTORY launch urdf meshes worlds
   DESTINATION share/${PROJECT_NAME}
 )
 

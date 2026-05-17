@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import rclpy
 from rclpy.node import Node
-from sensor_msgs.msg import Imu, JointState
+from sensor_msgs.msg import Imu, JointState, MagneticField
 from nav_msgs.msg import Odometry
 # 【新增】引入 Int16MultiArray 用于发布 PWM 数组
 from std_msgs.msg import Float32MultiArray, UInt8, Int16MultiArray
@@ -22,21 +22,21 @@ class UDPDriverNode(Node):
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.sock.bind(('0.0.0.0', self.udp_port))
 
-        # --- 2. ROS 2 话题发布 (上报传感器与调试数据) ---
-        self.imu_pub = self.create_publisher(Imu, '/imu/data_raw', 10)
-        self.depth_pub = self.create_publisher(Odometry, '/abyss/depth/data_raw', 10)
-        self.status_pub = self.create_publisher(Float32MultiArray, '/abyss/base/status', 10)
-        
-        # 【新增】发布实际下发的 PWM 数组，供调试使用
-        self.debug_pwm_pub = self.create_publisher(Int16MultiArray, '/abyss/debug/pwm_out', 10)
+        # --- 2. ROS 2 话题发布 ---
+        self.imu_pub = self.create_publisher(Imu, '/abyss/sensor/imu_raw', 10)
+        self.mag_pub = self.create_publisher(MagneticField, '/abyss/sensor/mag', 10)
+        self.depth_pub = self.create_publisher(Odometry, '/abyss/sensor/depth', 10)
+        self.status_pub = self.create_publisher(Float32MultiArray, '/abyss/sensor/status', 10)
+        self.debug_pwm_pub = self.create_publisher(Int16MultiArray, '/abyss/debug/pwm', 10)
 
         # --- 3. ROS 2 话题订阅 ---
-        self.create_subscription(JointState, '/abyss/hardware/cmd_thrust', self.thrust_cb, 10)
-        self.create_subscription(UInt8, '/abyss/control/claw_cmd', self.claw_cb, 10)
+        self.create_subscription(JointState, '/abyss/control/thrust', self.thrust_cb, 10)
+        self.create_subscription(UInt8, '/abyss/cmd/claw', self.claw_cb, 10)
 
         self.force_data = [0.0] * 6 
         self.extra_pwm = [0] * 3
         self.claw_state = 0x00
+        self.declare_parameter('magnetic_field_scale', 1.0)
 
         self.receive_thread = threading.Thread(target=self.receive_loop, daemon=True)
         self.receive_thread.start()
@@ -65,13 +65,15 @@ class UDPDriverNode(Node):
                     ax, ay, az = parsed[2], parsed[3], parsed[4]
                     gx, gy, gz = parsed[5], parsed[6], parsed[7]
                     temp, status = parsed[8], parsed[9]
-                    s1, s2, s3, s4, s5 = parsed[10:15]
+                    mag_x, mag_y, mag_z, depth, s5 = parsed[10:15]
 
                     current_time = self.get_clock().now().to_msg()
+                    magnetic_field_scale = self.get_parameter('magnetic_field_scale').value
 
                     imu_msg = Imu()
                     imu_msg.header.stamp = current_time
                     imu_msg.header.frame_id = "imu_link"
+                    imu_msg.orientation_covariance[0] = -1.0
                     imu_msg.linear_acceleration.x = ax
                     imu_msg.linear_acceleration.y = ay
                     imu_msg.linear_acceleration.z = az
@@ -80,15 +82,23 @@ class UDPDriverNode(Node):
                     imu_msg.angular_velocity.z = math.radians(gz)
                     self.imu_pub.publish(imu_msg)
 
+                    mag_msg = MagneticField()
+                    mag_msg.header.stamp = current_time
+                    mag_msg.header.frame_id = "imu_link"
+                    mag_msg.magnetic_field.x = float(mag_x) * magnetic_field_scale
+                    mag_msg.magnetic_field.y = float(mag_y) * magnetic_field_scale
+                    mag_msg.magnetic_field.z = float(mag_z) * magnetic_field_scale
+                    self.mag_pub.publish(mag_msg)
+
                     odom_msg = Odometry()
                     odom_msg.header.stamp = current_time
                     odom_msg.header.frame_id = "odom"
                     odom_msg.child_frame_id = "base_link"
-                    odom_msg.pose.pose.position.z = float(s1)
+                    odom_msg.pose.pose.position.z = float(depth)
                     self.depth_pub.publish(odom_msg)
 
                     status_msg = Float32MultiArray()
-                    status_msg.data = [temp, status, s1, s2, s3, s4, s5]
+                    status_msg.data = [temp, status, mag_x, mag_y, mag_z, depth, s5]
                     self.status_pub.publish(status_msg)
 
             except Exception as e:
@@ -103,6 +113,12 @@ class UDPDriverNode(Node):
             'thruster_s3', 
             'thruster_s4'  
         ]
+        if len(msg.effort) < len(msg.name):
+            self.get_logger().warn(
+                f"JointState effort 数量不足: name={len(msg.name)}, effort={len(msg.effort)}，本帧已忽略。"
+            )
+            return
+
         for i, name in enumerate(msg.name):
             if name in motor_names:
                 idx = motor_names.index(name)

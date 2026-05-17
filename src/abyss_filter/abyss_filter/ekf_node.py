@@ -48,12 +48,10 @@ class AUVStateEstimatorNode(Node):
         
         self.last_time = self.get_clock().now()
 
-        # 订阅者
-        self.create_subscription(Odometry, '/abyss/depth/data_raw', self.depth_callback, 10)
-        self.create_subscription(Imu, '/abyss/imu/data_raw', self.imu_callback, 10)
-
-        # 发布者
-        self.odom_pub = self.create_publisher(Odometry, '/odometry/filtered', 10)
+        self.create_subscription(Imu, '/abyss/sensor/imu', self.imu_callback, 10)
+        self.create_subscription(Odometry, '/abyss/sensor/depth', self.depth_callback, 10)
+        
+        self.odom_pub = self.create_publisher(Odometry, '/abyss/state/odom', 10)
 
     def depth_callback(self, msg):
         # 1. 触发预测步

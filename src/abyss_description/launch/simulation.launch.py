@@ -8,8 +8,7 @@ def generate_launch_description():
     pkg_name = 'abyss_description'
     pkg_share = get_package_share_directory(pkg_name)
     
-    # 【注意】确保这里的路径和你电脑上一致
-    world_path = '/home/exusiai/Desktop/ProjectAbyss/src/abyss_description/worlds/abyss.world'
+    world_path = os.path.join(pkg_share, 'worlds', 'abyss.world')
     urdf_path = os.path.join(pkg_share, 'urdf', 'ROS_o1.urdf') # 确认文件名是 ROS_o3
 
     with open(urdf_path, 'r') as infp:
@@ -51,8 +50,26 @@ def generate_launch_description():
         ]
     )
 
+    gz_translator = Node(
+        package='abyss_base',
+        executable='gz_translator',
+        name='gz_force_translator',
+        output='screen',
+        parameters=[{'use_sim_time': True}]
+    )
+
+    sim_data_bridge = Node(
+        package='abyss_base',
+        executable='sim_data_bridge',
+        name='abyss_sim_data_bridge',
+        output='screen',
+        parameters=[{'use_sim_time': True}]
+    )
+
     return LaunchDescription(env_actions + [
         start_gzserver,
         robot_state_publisher,
-        spawn_entity
+        spawn_entity,
+        gz_translator,
+        sim_data_bridge
     ])

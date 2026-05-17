@@ -3,13 +3,14 @@ import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import Joy
 from geometry_msgs.msg import Twist, PoseStamped
-
+from std_msgs.msg import UInt8
 class GamepadTeleop(Node):
     def __init__(self):
         super().__init__('abyss_gamepad_teleop')
         self.create_subscription(Joy, '/joy', self.joy_cb, 10)
-        self.cmd_vel_pub = self.create_publisher(Twist, '/abyss/control/cmd_vel', 10)
-        self.setpoint_pub = self.create_publisher(PoseStamped, '/abyss/control/setpoint', 10)
+        self.vel_pub = self.create_publisher(Twist, '/abyss/cmd/vel', 10)
+        self.pose_pub = self.create_publisher(PoseStamped, '/abyss/cmd/pose', 10)
+        self.claw_pub = self.create_publisher(UInt8, '/abyss/cmd/claw', 10)
         
         self.AXIS_SURGE = 1      
         self.AXIS_SWAY = 0       
@@ -40,7 +41,7 @@ class GamepadTeleop(Node):
         tw.linear.y = self.apply_deadzone(msg.axes[self.AXIS_SWAY]) * 1.0
         # 右摇杆直接下发角速度 (最大 1.5 rad/s)
         tw.angular.z = self.apply_deadzone(msg.axes[self.AXIS_YAW]) * 1.5
-        self.cmd_vel_pub.publish(tw)
+        self.vel_pub.publish(tw)
 
         # 2. 十字键定深逻辑 (位置指令)
         dpad_val = msg.axes[self.AXIS_DPAD_HEAVE]
@@ -51,7 +52,7 @@ class GamepadTeleop(Node):
             
             ps = PoseStamped()
             ps.pose.position.z = self.target_z
-            self.setpoint_pub.publish(ps)
+            self.pose_pub.publish(ps)
             
         self.last_dpad_val = dpad_val
 

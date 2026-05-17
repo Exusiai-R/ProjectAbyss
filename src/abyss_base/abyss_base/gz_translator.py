@@ -8,8 +8,8 @@ class GzForceTranslator(Node):
     def __init__(self):
         super().__init__('gz_force_translator')
         
-        # 1. 订阅推力管理器算好的完美数组
-        self.create_subscription(JointState, '/abyss/hardware/cmd_thrust', self.thrust_cb, 10)
+        # 1. 订阅主链路推力管理器输出，不改变主链路发布话题
+        self.create_subscription(JointState, '/abyss/control/thrust', self.thrust_cb, 10)
         
         # 2. 为 Gazebo 的 6 个插件创建 Wrench 发布者
         self.pubs = {
@@ -23,6 +23,12 @@ class GzForceTranslator(Node):
         self.get_logger().info("仿真神经翻译器已启动，正在桥接推力数据到 Gazebo...")
 
     def thrust_cb(self, msg):
+        if len(msg.effort) < len(msg.name):
+            self.get_logger().warn(
+                f"JointState effort 数量不足: name={len(msg.name)}, effort={len(msg.effort)}，本帧已忽略。"
+            )
+            return
+
         # 遍历 JointState 里的 6 个电机
         for i, name in enumerate(msg.name):
             if name in self.pubs:
