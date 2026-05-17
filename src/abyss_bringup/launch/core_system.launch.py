@@ -14,12 +14,12 @@ def generate_launch_description():
         # --- 机器人状态发布器 (广播真实的 3D 模型给全网) ---
 
         # # --- 感知层：UDP 驱动 ---
-        # Node(
-        #     package='abyss_base',
-        #     executable='udp_driver',
-        #     name='abyss_udp_driver',
-        #     output='screen'
-        # ),
+        Node(
+            package='abyss_base',
+            executable='udp_driver',
+            name='abyss_udp_driver',
+            output='screen'
+        ),
 
         # --- 滤波层：EKF ---
         Node(
@@ -29,6 +29,13 @@ def generate_launch_description():
             output='screen'
         ),
 
+        Node(
+            package='robot_state_publisher',
+            executable='robot_state_publisher',
+            name='robot_state_publisher',
+            output='screen',
+            parameters=[{'robot_description': robot_description_raw}]
+        ),
         # --- 执行层：推力分配管理器 ---
         # 推力分配管理器 (核心修改点)
         Node(
@@ -47,8 +54,8 @@ def generate_launch_description():
                 # 实机控制时通常设为 True 以获得合并消息，仿真时可选
                 {'publish_joint_state': True}, 
                 
-                {'tam.min_thrust': -50.0},
-                {'tam.max_thrust': 50.0},
+                {'tam.min_thrust': -1.5},
+                {'tam.max_thrust': 2.45},
             ],
             remappings=[
                 # 将输入话题映射为你控制器输出的话题

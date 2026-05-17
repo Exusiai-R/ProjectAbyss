@@ -174,7 +174,7 @@
       <link name="base_link">
         <neutrally_buoyant>0</neutrally_buoyant>
         <volume>0.0040734</volume>
-        <center_of_buoyancy>0.004097 0.000148 0.15</center_of_buoyancy>
+        <center_of_buoyancy>0.002797 0.000148 0.15</center_of_buoyancy>
 
         <hydrodynamic_model>
           <type>fossen</type>

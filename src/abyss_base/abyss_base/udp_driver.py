@@ -1,73 +1,165 @@
 #!/usr/bin/env python3
 import rclpy
 from rclpy.node import Node
+from sensor_msgs.msg import Imu, JointState
+from nav_msgs.msg import Odometry
+# 【新增】引入 Int16MultiArray 用于发布 PWM 数组
+from std_msgs.msg import Float32MultiArray, UInt8, Int16MultiArray
 import socket
-import threading
 import struct
-from sensor_msgs.msg import Imu
-from std_msgs.msg import Float32
+import threading
+import math
 
 class UDPDriverNode(Node):
     def __init__(self):
-        super().__init__('udp_driver_node')
-        
-        # --- 1. 参数配置 ---
-        # 绑定上位机（此电脑）的 IP 和 监听端口
-        # "0.0.0.0" 表示监听所有网卡，如果在固定局域网，建议写死上位机的静态IP (如 "192.168.1.100")
-        self.local_ip = "0.0.0.0" 
-        self.local_port = 8080
-        
-        # --- 2. 初始化 ROS 2 发布者 ---
-        # 参考 smarc2 架构，发布原始 IMU 和深度数据，准备喂给后期的 EKF 节点
-        self.imu_pub = self.create_publisher(Imu, '/imu/data_raw', 10)
-        self.depth_pub = self.create_publisher(Float32, '/depth/data_raw', 10)
-        
-        # --- 3. 初始化 UDP Socket ---
+        super().__init__('abyss_udp_driver')
+
+        # --- 1. 网络与 Socket 配置 ---
+        self.udp_port = 8888
+        self.rov_address = None
+
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.sock.bind((self.local_ip, self.local_port))
-        self.get_logger().info(f"UDP Driver 启动，正在监听 {self.local_port} 端口...")
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self.sock.bind(('0.0.0.0', self.udp_port))
+
+        # --- 2. ROS 2 话题发布 (上报传感器与调试数据) ---
+        self.imu_pub = self.create_publisher(Imu, '/imu/data_raw', 10)
+        self.depth_pub = self.create_publisher(Odometry, '/abyss/depth/data_raw', 10)
+        self.status_pub = self.create_publisher(Float32MultiArray, '/abyss/base/status', 10)
         
-        # --- 4. 开启独立接收线程 ---
+        # 【新增】发布实际下发的 PWM 数组，供调试使用
+        self.debug_pwm_pub = self.create_publisher(Int16MultiArray, '/abyss/debug/pwm_out', 10)
+
+        # --- 3. ROS 2 话题订阅 ---
+        self.create_subscription(JointState, '/abyss/hardware/cmd_thrust', self.thrust_cb, 10)
+        self.create_subscription(UInt8, '/abyss/control/claw_cmd', self.claw_cb, 10)
+
+        self.force_data = [0.0] * 6 
+        self.extra_pwm = [0] * 3
+        self.claw_state = 0x00
+
         self.receive_thread = threading.Thread(target=self.receive_loop, daemon=True)
         self.receive_thread.start()
 
+        self.create_timer(0.02, self.transmit_loop)
+
+        self.get_logger().info(f"UDP 驱动启动完毕 (端口: {self.udp_port})。已开放 PWM 调试监控节点。")
+
     def receive_loop(self):
-        """后台线程：死循环监听 UDP 数据包"""
+        unpack_fmt = '<BB13fB'
         while rclpy.ok():
             try:
-                # 假设单次最大接收 1024 字节
-                data, addr = self.sock.recvfrom(1024) 
-                self.parse_and_publish(data)
-            except Exception as e:
-                self.get_logger().error(f"接收出错: {e}")
+                data, addr = self.sock.recvfrom(1024)
+                if len(data) == 55 and data[0] == 0xA5 and data[1] == 0x5A:
+                    if self.rov_address != addr:
+                        self.rov_address = addr
+                        self.get_logger().info(f"已锁定 ROV 实体机 IP: {addr[0]}:{addr[1]}")
 
-    def parse_and_publish(self, data):
-        """
-        解析 STM32 发来的自定义通信协议
-        假设 STM32 发送的数据结构为 (Little Endian):
-        [Header 2 bytes] [Roll float 4b] [Pitch float 4b] [Yaw float 4b] [Depth float 4b] [Tail 2 bytes]
-        总长度 = 20 字节
-        """
-        # 这里需要根据你在 STM32 (Windows 端开发) 实际打包的 C struct 来写解析逻辑
-        # 这里的 '<2sffff2s' 只是一个例子 (小端序, 2字节字符, 4个float, 2字节字符)
+                    ck = 0
+                    for i in range(54):
+                        ck ^= data[i]
+                    if ck != data[54]:
+                        continue
+
+                    parsed = struct.unpack(unpack_fmt, data)
+                    ax, ay, az = parsed[2], parsed[3], parsed[4]
+                    gx, gy, gz = parsed[5], parsed[6], parsed[7]
+                    temp, status = parsed[8], parsed[9]
+                    s1, s2, s3, s4, s5 = parsed[10:15]
+
+                    current_time = self.get_clock().now().to_msg()
+
+                    imu_msg = Imu()
+                    imu_msg.header.stamp = current_time
+                    imu_msg.header.frame_id = "imu_link"
+                    imu_msg.linear_acceleration.x = ax
+                    imu_msg.linear_acceleration.y = ay
+                    imu_msg.linear_acceleration.z = az
+                    imu_msg.angular_velocity.x = math.radians(gx)
+                    imu_msg.angular_velocity.y = math.radians(gy)
+                    imu_msg.angular_velocity.z = math.radians(gz)
+                    self.imu_pub.publish(imu_msg)
+
+                    odom_msg = Odometry()
+                    odom_msg.header.stamp = current_time
+                    odom_msg.header.frame_id = "odom"
+                    odom_msg.child_frame_id = "base_link"
+                    odom_msg.pose.pose.position.z = float(s1)
+                    self.depth_pub.publish(odom_msg)
+
+                    status_msg = Float32MultiArray()
+                    status_msg.data = [temp, status, s1, s2, s3, s4, s5]
+                    self.status_pub.publish(status_msg)
+
+            except Exception as e:
+                self.get_logger().error(f"UDP 接收异常: {e}")
+
+    def thrust_cb(self, msg):
+        motor_names = [
+            'thruster_l1', 
+            'thruster_l2', 
+            'thruster_s1', 
+            'thruster_s2', 
+            'thruster_s3', 
+            'thruster_s4'  
+        ]
+        for i, name in enumerate(msg.name):
+            if name in motor_names:
+                idx = motor_names.index(name)
+                self.force_data[idx] = msg.effort[i]
+
+    def claw_cb(self, msg):
+        self.claw_state = msg.data
+
+    def bldc_force_to_pwm(self, force):
+        if abs(force) < 0.05:
+            return 1500
+        deadband = 25  
+        k_coef = 73.0
+        sign = 1.0 if force > 0 else -1.0
+        pwm = 1500 + (sign * deadband) + (sign * k_coef * math.sqrt(abs(force)))
+        return int(max(min(pwm, 1900), 1100))
+        
+    def dc_force_to_pwm(self, force):
+        if abs(force) < 0.02:
+            return 1500
+        deadband = 30  
+        force = max(min(force, 2.45), -1.5)
+        if force > 0:
+            pwm = 1500 + deadband + 236.0 * math.sqrt(force)
+        else:
+            pwm = 1500 - deadband - 280.0 * math.sqrt(abs(force))
+        return int(max(min(pwm, 1900), 1100))
+
+    def transmit_loop(self):
+        if self.rov_address is None:
+            return  
+
+        pwm_m1 = self.bldc_force_to_pwm(self.force_data[0])
+        pwm_m2 = self.bldc_force_to_pwm(self.force_data[1])
+        pwm_m3 = self.dc_force_to_pwm(self.force_data[2])
+        pwm_m4 = self.dc_force_to_pwm(self.force_data[3])
+        pwm_m5 = self.dc_force_to_pwm(self.force_data[4])
+        pwm_m6 = self.dc_force_to_pwm(self.force_data[5])
+
+        # 【新增】将计算出的 6 路 PWM 打包发布到 ROS 网络
+        pwm_out_msg = Int16MultiArray()
+        pwm_out_msg.data = [pwm_m1, pwm_m2, pwm_m3, pwm_m4, pwm_m5, pwm_m6]
+        self.debug_pwm_pub.publish(pwm_out_msg)
+
+        pack_fmt = '<BB9HBB'
         try:
-            if len(data) == 20:
-                header, roll, pitch, yaw, depth, tail = struct.unpack('<2sffff2s', data)
-                
-                if header == b'\xAA\xBB': # 假设帧头是 0xAA 0xBB
-                    # 发布深度
-                    depth_msg = Float32()
-                    depth_msg.data = depth
-                    self.depth_pub.publish(depth_msg)
-                    
-                    # 组装并发布 IMU (这里为了简便只填了姿态，实际应当转为四元数并填充角速度/加速度)
-                    # 你可以在这里加入欧拉角转四元数的逻辑
-                    self.get_logger().debug(f"收到有效数据: R:{roll:.2f} P:{pitch:.2f} Depth:{depth:.2f}m")
-            else:
-                self.get_logger().warn(f"收到未知长度数据包: {len(data)} bytes")
-                
-        except struct.error as e:
-            self.get_logger().error(f"解包失败: {e}")
+            pkt = struct.pack(pack_fmt,
+                0x5A, 0xA5,                             
+                pwm_m1, pwm_m2,                         
+                pwm_m3, pwm_m4, pwm_m5, pwm_m6,         
+                self.extra_pwm[0], self.extra_pwm[1], self.extra_pwm[2], 
+                self.claw_state,                        
+                0xBB                                    
+            )
+            self.sock.sendto(pkt, self.rov_address)
+        except Exception as e:
+            self.get_logger().error(f"UDP 发送异常: {e}")
 
 def main(args=None):
     rclpy.init(args=args)
@@ -77,7 +169,7 @@ def main(args=None):
     except KeyboardInterrupt:
         pass
     finally:
-        node.sock.close() # 安全关闭套接字
+        node.sock.close()
         node.destroy_node()
         rclpy.shutdown()
 
