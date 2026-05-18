@@ -128,23 +128,39 @@ class UDPDriverNode(Node):
         self.claw_state = msg.data
 
     def bldc_force_to_pwm(self, force):
+        """【水平无刷电机】非线性(开方)推力预测模型"""
         if abs(force) < 0.05:
             return 1500
-        deadband = 25  
-        k_coef = 73.0
+        # 2. 定义电调死区和预测系数 K
+        deadband = 25  # 无刷电调死区补偿 (1475~1525)
+        k_coef = 73.0  # 我们刚才通过 30N 极值推算出的 K 系数
+        
+        # 3. 核心数学预测公式：PWM = 1500 ± 死区 ± K * sqrt(|Force|)
         sign = 1.0 if force > 0 else -1.0
         pwm = 1500 + (sign * deadband) + (sign * k_coef * math.sqrt(abs(force)))
+        
         return int(max(min(pwm, 1900), 1100))
         
     def dc_force_to_pwm(self, force):
+        """【垂直打窝船有刷电机】非对称、非线性(开方)推力预测模型"""
         if abs(force) < 0.02:
             return 1500
-        deadband = 30  
+            
+        deadband = 30  # 有刷电调通常死区更大 (1470~1530)
+        
+        # 1. 物理限幅：算法要的力再大，物理上也只能输出 2.45N 和 -1.5N
         force = max(min(force, 2.45), -1.5)
+        
+        # 2. 核心数学预测公式 (正反转分开预测)
         if force > 0:
-            pwm = 1500 + deadband + 236.0 * math.sqrt(force)
+            # 正向：推力上限大，K 系数较小
+            k_forward = 236.0 
+            pwm = 1500 + deadband + k_forward * math.sqrt(force)
         else:
-            pwm = 1500 - deadband - 280.0 * math.sqrt(abs(force))
+            # 反向：被挡水导致效率低，需要更大的 K 系数才能逼出推力
+            k_backward = 302.0 
+            pwm = 1500 - deadband - k_backward * math.sqrt(abs(force))
+            
         return int(max(min(pwm, 1900), 1100))
 
     def transmit_loop(self):
