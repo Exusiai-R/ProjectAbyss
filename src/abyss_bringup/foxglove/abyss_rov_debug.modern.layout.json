@@ -1,0 +1,1226 @@
+{
+  "version": 1,
+  "variables": {
+    "depth_target": -0.5,
+    "plot_window_sec": 30.0
+  },
+  "content": {
+    "type": "tabs",
+    "selectedTabIndex": 0,
+    "tabs": [
+      {
+        "title": "Overview",
+        "content": {
+          "type": "split",
+          "direction": "row",
+          "items": [
+            {
+              "proportion": 1.3,
+              "content": {
+                "type": "panel",
+                "panelType": "ThreeDee",
+                "config": {
+                  "followTf": "base_link",
+                  "fixedFrame": "odom",
+                  "followMode": "follow-pose"
+                },
+                "title": "3D / TF",
+                "version": 1
+              }
+            },
+            {
+              "proportion": 1.4,
+              "content": {
+                "type": "split",
+                "direction": "column",
+                "items": [
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Plot",
+                      "config": {
+                        "paths": [
+                          {
+                            "value": "/abyss/sensor/depth.pose.pose.position.z",
+                            "enabled": true,
+                            "color": "#4e79a7",
+                            "label": "depth sensor",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/state/odom.pose.pose.position.z",
+                            "enabled": true,
+                            "color": "#f28e2b",
+                            "label": "ekf z",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          }
+                        ],
+                        "minYValue": -5.0,
+                        "maxYValue": 1.0,
+                        "showLegend": true,
+                        "legendDisplay": "top",
+                        "showPlotValuesInLegend": true,
+                        "isSynced": true,
+                        "xAxisVal": "timestamp",
+                        "timeWindowMode": "sliding",
+                        "yAxisLabel": "m",
+                        "followingViewWidth": 30.0
+                      },
+                      "title": "Depth: sensor vs EKF",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Plot",
+                      "config": {
+                        "paths": [
+                          {
+                            "value": "/abyss/state/odom.pose.pose.orientation.x",
+                            "enabled": true,
+                            "color": "#59a14f",
+                            "label": "x",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/state/odom.pose.pose.orientation.y",
+                            "enabled": true,
+                            "color": "#edc948",
+                            "label": "y",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/state/odom.pose.pose.orientation.z",
+                            "enabled": true,
+                            "color": "#b07aa1",
+                            "label": "z",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/state/odom.pose.pose.orientation.w",
+                            "enabled": true,
+                            "color": "#4e79a7",
+                            "label": "w",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          }
+                        ],
+                        "minYValue": -1.1,
+                        "maxYValue": 1.1,
+                        "showLegend": true,
+                        "legendDisplay": "top",
+                        "showPlotValuesInLegend": true,
+                        "isSynced": true,
+                        "xAxisVal": "timestamp",
+                        "timeWindowMode": "sliding",
+                        "yAxisLabel": "quaternion",
+                        "followingViewWidth": 30.0
+                      },
+                      "title": "Attitude quaternion from EKF",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Plot",
+                      "config": {
+                        "paths": [
+                          {
+                            "value": "/abyss/control/wrench.force.x",
+                            "enabled": true,
+                            "color": "#4e79a7",
+                            "label": "Fx",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/control/wrench.force.y",
+                            "enabled": true,
+                            "color": "#59a14f",
+                            "label": "Fy",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/control/wrench.force.z",
+                            "enabled": true,
+                            "color": "#f28e2b",
+                            "label": "Fz",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/control/wrench.torque.z",
+                            "enabled": true,
+                            "color": "#e15759",
+                            "label": "Tz",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          }
+                        ],
+                        "showLegend": true,
+                        "legendDisplay": "top",
+                        "showPlotValuesInLegend": true,
+                        "isSynced": true,
+                        "xAxisVal": "timestamp",
+                        "timeWindowMode": "sliding",
+                        "yAxisLabel": "N / Nm",
+                        "followingViewWidth": 30.0
+                      },
+                      "title": "Control wrench",
+                      "version": 1
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "proportion": 0.8,
+              "content": {
+                "type": "stack",
+                "panels": [
+                  {
+                    "panel": {
+                      "type": "panel",
+                      "panelType": "Gauge",
+                      "config": {
+                        "path": "/abyss/state/odom.pose.pose.position.z",
+                        "style": "bar",
+                        "minValue": -5.0,
+                        "maxValue": 1.0,
+                        "tickInterval": 0.1,
+                        "showTicks": false,
+                        "colorMode": "gradient",
+                        "gradient": [
+                          "#59a14f",
+                          "#e15759"
+                        ]
+                      },
+                      "title": "EKF depth",
+                      "version": 1
+                    },
+                    "size": 0.25
+                  },
+                  {
+                    "panel": {
+                      "type": "panel",
+                      "panelType": "Gauge",
+                      "config": {
+                        "path": "/abyss/state/odom.twist.twist.angular.z",
+                        "style": "dial",
+                        "minValue": -2.0,
+                        "maxValue": 2.0,
+                        "tickInterval": 0.5,
+                        "showTicks": true
+                      },
+                      "title": "Yaw",
+                      "version": 1
+                    },
+                    "size": 0.25
+                  },
+                  {
+                    "panel": {
+                      "type": "panel",
+                      "panelType": "Parameters",
+                      "title": "Live parameters",
+                      "version": 1
+                    },
+                    "size": 0.5
+                  }
+                ],
+                "title": "Quick gauges"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "title": "Live Tuning",
+        "content": {
+          "type": "split",
+          "direction": "row",
+          "items": [
+            {
+              "proportion": 0.95,
+              "content": {
+                "type": "panel",
+                "panelType": "Parameters",
+                "title": "Live parameters",
+                "version": 1
+              }
+            },
+            {
+              "proportion": 1.55,
+              "content": {
+                "type": "split",
+                "direction": "column",
+                "items": [
+                  {
+                    "proportion": 0.75,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Markdown",
+                      "config": {
+                        "renderMode": "static",
+                        "markdown": "# Abyss live tuning\n\nUse the Parameters panel to edit these nodes at runtime:\n\n- `/pid_controller`: `kp_*`, `ki_*`, `kd_*`\n- `/abyss_ekf_node`: `Q`, `R_depth`, `R_imu`\n- `/abyss_gamepad_teleop`: deadzone, axis mapping, velocity scale, depth step\n- `/abyss_udp_driver`: magnetic scale and PWM model parameters\n- `/abyss_sim_data_bridge`: simulation PWM model and simulated status values\n\nSuggested workflow: change one parameter, watch the plots for 10-20 seconds, then continue.\n\nFor true slider-to-parameter controls, add a small custom Foxglove extension that calls\n`context.setParameter(...)`. This layout keeps the built-in Parameters panel as the safe baseline."
+                      },
+                      "title": "Tuning guide",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Plot",
+                      "config": {
+                        "paths": [
+                          {
+                            "value": "/abyss/control/wrench.force.x",
+                            "enabled": true,
+                            "color": "#4e79a7",
+                            "label": "Fx",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/control/wrench.force.y",
+                            "enabled": true,
+                            "color": "#59a14f",
+                            "label": "Fy",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/control/wrench.force.z",
+                            "enabled": true,
+                            "color": "#f28e2b",
+                            "label": "Fz",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/control/wrench.torque.x",
+                            "enabled": true,
+                            "color": "#76b7b2",
+                            "label": "Tx",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/control/wrench.torque.y",
+                            "enabled": true,
+                            "color": "#edc948",
+                            "label": "Ty",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/control/wrench.torque.z",
+                            "enabled": true,
+                            "color": "#e15759",
+                            "label": "Tz",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          }
+                        ],
+                        "showLegend": true,
+                        "legendDisplay": "top",
+                        "showPlotValuesInLegend": true,
+                        "isSynced": true,
+                        "xAxisVal": "timestamp",
+                        "timeWindowMode": "sliding",
+                        "yAxisLabel": "N / Nm",
+                        "followingViewWidth": 30.0
+                      },
+                      "title": "PID result: wrench",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Plot",
+                      "config": {
+                        "paths": [
+                          {
+                            "value": "/abyss/control/thrust.effort[0]",
+                            "enabled": true,
+                            "color": "#4e79a7",
+                            "label": "l1",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/control/thrust.effort[1]",
+                            "enabled": true,
+                            "color": "#59a14f",
+                            "label": "l2",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/control/thrust.effort[2]",
+                            "enabled": true,
+                            "color": "#f28e2b",
+                            "label": "s1",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/control/thrust.effort[3]",
+                            "enabled": true,
+                            "color": "#e15759",
+                            "label": "s2",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/control/thrust.effort[4]",
+                            "enabled": true,
+                            "color": "#b07aa1",
+                            "label": "s3",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/control/thrust.effort[5]",
+                            "enabled": true,
+                            "color": "#76b7b2",
+                            "label": "s4",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          }
+                        ],
+                        "showLegend": true,
+                        "legendDisplay": "top",
+                        "showPlotValuesInLegend": true,
+                        "isSynced": true,
+                        "xAxisVal": "timestamp",
+                        "timeWindowMode": "sliding",
+                        "yAxisLabel": "N",
+                        "followingViewWidth": 30.0
+                      },
+                      "title": "Thruster effort",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Plot",
+                      "config": {
+                        "paths": [
+                          {
+                            "value": "/abyss/debug/pwm.data[0]",
+                            "enabled": true,
+                            "color": "#4e79a7",
+                            "label": "m1 l1",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/debug/pwm.data[1]",
+                            "enabled": true,
+                            "color": "#59a14f",
+                            "label": "m2 l2",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/debug/pwm.data[2]",
+                            "enabled": true,
+                            "color": "#f28e2b",
+                            "label": "m3 s1",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/debug/pwm.data[3]",
+                            "enabled": true,
+                            "color": "#e15759",
+                            "label": "m4 s2",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/debug/pwm.data[4]",
+                            "enabled": true,
+                            "color": "#b07aa1",
+                            "label": "m5 s3",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/debug/pwm.data[5]",
+                            "enabled": true,
+                            "color": "#76b7b2",
+                            "label": "m6 s4",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          }
+                        ],
+                        "minYValue": 1000.0,
+                        "maxYValue": 2000.0,
+                        "showLegend": true,
+                        "legendDisplay": "top",
+                        "showPlotValuesInLegend": true,
+                        "isSynced": true,
+                        "xAxisVal": "timestamp",
+                        "timeWindowMode": "sliding",
+                        "yAxisLabel": "us",
+                        "followingViewWidth": 30.0
+                      },
+                      "title": "PWM output",
+                      "version": 1
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "title": "Sensors",
+        "content": {
+          "type": "split",
+          "direction": "row",
+          "items": [
+            {
+              "proportion": 1.6,
+              "content": {
+                "type": "split",
+                "direction": "column",
+                "items": [
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Plot",
+                      "config": {
+                        "paths": [
+                          {
+                            "value": "/abyss/sensor/imu.orientation.x",
+                            "enabled": true,
+                            "color": "#59a14f",
+                            "label": "x",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/imu.orientation.y",
+                            "enabled": true,
+                            "color": "#edc948",
+                            "label": "y",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/imu.orientation.z",
+                            "enabled": true,
+                            "color": "#b07aa1",
+                            "label": "z",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/imu.orientation.w",
+                            "enabled": true,
+                            "color": "#4e79a7",
+                            "label": "w",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          }
+                        ],
+                        "minYValue": -1.1,
+                        "maxYValue": 1.1,
+                        "showLegend": true,
+                        "legendDisplay": "top",
+                        "showPlotValuesInLegend": true,
+                        "isSynced": true,
+                        "xAxisVal": "timestamp",
+                        "timeWindowMode": "sliding",
+                        "yAxisLabel": "quaternion",
+                        "followingViewWidth": 30.0
+                      },
+                      "title": "IMU orientation quaternion",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Plot",
+                      "config": {
+                        "paths": [
+                          {
+                            "value": "/abyss/sensor/imu.linear_acceleration.x",
+                            "enabled": true,
+                            "color": "#4e79a7",
+                            "label": "ax",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/imu.linear_acceleration.y",
+                            "enabled": true,
+                            "color": "#59a14f",
+                            "label": "ay",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/imu.linear_acceleration.z",
+                            "enabled": true,
+                            "color": "#f28e2b",
+                            "label": "az",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/imu.angular_velocity.x",
+                            "enabled": true,
+                            "color": "#76b7b2",
+                            "label": "gx",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/imu.angular_velocity.y",
+                            "enabled": true,
+                            "color": "#edc948",
+                            "label": "gy",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/imu.angular_velocity.z",
+                            "enabled": true,
+                            "color": "#e15759",
+                            "label": "gz",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          }
+                        ],
+                        "showLegend": true,
+                        "legendDisplay": "top",
+                        "showPlotValuesInLegend": true,
+                        "isSynced": true,
+                        "xAxisVal": "timestamp",
+                        "timeWindowMode": "sliding",
+                        "yAxisLabel": "m/s2 / rad/s",
+                        "followingViewWidth": 30.0
+                      },
+                      "title": "IMU accel and gyro",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Plot",
+                      "config": {
+                        "paths": [
+                          {
+                            "value": "/abyss/sensor/mag.magnetic_field.x",
+                            "enabled": true,
+                            "color": "#4e79a7",
+                            "label": "mx",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/mag.magnetic_field.y",
+                            "enabled": true,
+                            "color": "#59a14f",
+                            "label": "my",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/mag.magnetic_field.z",
+                            "enabled": true,
+                            "color": "#f28e2b",
+                            "label": "mz",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          }
+                        ],
+                        "showLegend": true,
+                        "legendDisplay": "top",
+                        "showPlotValuesInLegend": true,
+                        "isSynced": true,
+                        "xAxisVal": "timestamp",
+                        "timeWindowMode": "sliding",
+                        "yAxisLabel": "T",
+                        "followingViewWidth": 30.0
+                      },
+                      "title": "Magnetometer",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Plot",
+                      "config": {
+                        "paths": [
+                          {
+                            "value": "/abyss/sensor/status.data[0]",
+                            "enabled": true,
+                            "color": "#4e79a7",
+                            "label": "temp",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/status.data[1]",
+                            "enabled": true,
+                            "color": "#59a14f",
+                            "label": "status",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/status.data[2]",
+                            "enabled": true,
+                            "color": "#f28e2b",
+                            "label": "mag x slot",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/status.data[3]",
+                            "enabled": true,
+                            "color": "#e15759",
+                            "label": "mag y slot",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/status.data[4]",
+                            "enabled": true,
+                            "color": "#b07aa1",
+                            "label": "mag z slot",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/status.data[5]",
+                            "enabled": true,
+                            "color": "#76b7b2",
+                            "label": "depth slot",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/sensor/status.data[6]",
+                            "enabled": true,
+                            "color": "#edc948",
+                            "label": "s5",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          }
+                        ],
+                        "showLegend": true,
+                        "legendDisplay": "top",
+                        "showPlotValuesInLegend": true,
+                        "isSynced": true,
+                        "xAxisVal": "timestamp",
+                        "timeWindowMode": "sliding",
+                        "yAxisLabel": "raw",
+                        "followingViewWidth": 30.0
+                      },
+                      "title": "Status slots",
+                      "version": 1
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "proportion": 0.8,
+              "content": {
+                "type": "stack",
+                "panels": [
+                  {
+                    "panel": {
+                      "type": "panel",
+                      "panelType": "RawMessages",
+                      "config": {
+                        "diffEnabled": false,
+                        "defaultExpanded": false,
+                        "topicPath": "/abyss/sensor/imu",
+                        "fontSize": 12
+                      },
+                      "title": "IMU",
+                      "version": 1
+                    },
+                    "size": 0.25
+                  },
+                  {
+                    "panel": {
+                      "type": "panel",
+                      "panelType": "RawMessages",
+                      "config": {
+                        "diffEnabled": false,
+                        "defaultExpanded": false,
+                        "topicPath": "/abyss/sensor/imu_raw",
+                        "fontSize": 12
+                      },
+                      "title": "Raw IMU",
+                      "version": 1
+                    },
+                    "size": 0.25
+                  },
+                  {
+                    "panel": {
+                      "type": "panel",
+                      "panelType": "RawMessages",
+                      "config": {
+                        "diffEnabled": false,
+                        "defaultExpanded": false,
+                        "topicPath": "/abyss/sensor/mag",
+                        "fontSize": 12
+                      },
+                      "title": "Mag",
+                      "version": 1
+                    },
+                    "size": 0.2
+                  },
+                  {
+                    "panel": {
+                      "type": "panel",
+                      "panelType": "RawMessages",
+                      "config": {
+                        "diffEnabled": false,
+                        "defaultExpanded": false,
+                        "topicPath": "/abyss/sensor/depth",
+                        "fontSize": 12
+                      },
+                      "title": "Depth",
+                      "version": 1
+                    },
+                    "size": 0.2
+                  },
+                  {
+                    "panel": {
+                      "type": "panel",
+                      "panelType": "RawMessages",
+                      "config": {
+                        "diffEnabled": false,
+                        "defaultExpanded": false,
+                        "topicPath": "/abyss/sensor/status",
+                        "fontSize": 12
+                      },
+                      "title": "Status",
+                      "version": 1
+                    },
+                    "size": 0.2
+                  }
+                ],
+                "title": "Raw sensor messages"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "title": "Control",
+        "content": {
+          "type": "split",
+          "direction": "row",
+          "items": [
+            {
+              "proportion": 1.4,
+              "content": {
+                "type": "split",
+                "direction": "column",
+                "items": [
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Plot",
+                      "config": {
+                        "paths": [
+                          {
+                            "value": "/joy.axes[0]",
+                            "enabled": true,
+                            "color": "#4e79a7",
+                            "label": "axis0",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/joy.axes[1]",
+                            "enabled": true,
+                            "color": "#59a14f",
+                            "label": "axis1",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/joy.axes[3]",
+                            "enabled": true,
+                            "color": "#f28e2b",
+                            "label": "axis3",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/joy.axes[7]",
+                            "enabled": true,
+                            "color": "#e15759",
+                            "label": "dpad heave",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          }
+                        ],
+                        "minYValue": -1.1,
+                        "maxYValue": 1.1,
+                        "showLegend": true,
+                        "legendDisplay": "top",
+                        "showPlotValuesInLegend": true,
+                        "isSynced": true,
+                        "xAxisVal": "timestamp",
+                        "timeWindowMode": "sliding",
+                        "followingViewWidth": 30.0
+                      },
+                      "title": "Joystick axes",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Plot",
+                      "config": {
+                        "paths": [
+                          {
+                            "value": "/abyss/cmd/vel.linear.x",
+                            "enabled": true,
+                            "color": "#4e79a7",
+                            "label": "vx cmd",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/cmd/vel.linear.y",
+                            "enabled": true,
+                            "color": "#59a14f",
+                            "label": "vy cmd",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/cmd/vel.angular.z",
+                            "enabled": true,
+                            "color": "#f28e2b",
+                            "label": "yaw rate cmd",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
+                            "value": "/abyss/cmd/pose.pose.position.z",
+                            "enabled": true,
+                            "color": "#e15759",
+                            "label": "target z",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          }
+                        ],
+                        "showLegend": true,
+                        "legendDisplay": "top",
+                        "showPlotValuesInLegend": true,
+                        "isSynced": true,
+                        "xAxisVal": "timestamp",
+                        "timeWindowMode": "sliding",
+                        "followingViewWidth": 30.0
+                      },
+                      "title": "Commanded velocity and target depth",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Teleop",
+                      "config": {
+                        "topic": "/abyss/cmd/vel",
+                        "publishRate": 10.0,
+                        "upButton": {
+                          "field": "linear.x",
+                          "value": 0.4
+                        },
+                        "downButton": {
+                          "field": "linear.x",
+                          "value": -0.4
+                        },
+                        "leftButton": {
+                          "field": "linear.y",
+                          "value": 0.4
+                        },
+                        "rightButton": {
+                          "field": "linear.y",
+                          "value": -0.4
+                        },
+                        "stopButton": {
+                          "field": "linear.x",
+                          "value": 0.0
+                        },
+                        "autoSendStopOnRelease": true
+                      },
+                      "title": "Keyboard teleop to /abyss/cmd/vel",
+                      "version": 1
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "proportion": 0.9,
+              "content": {
+                "type": "stack",
+                "panels": [
+                  {
+                    "panel": {
+                      "type": "panel",
+                      "panelType": "Publish",
+                      "config": {
+                        "topicName": "/abyss/cmd/vel",
+                        "datatype": "geometry_msgs/msg/Twist",
+                        "buttonText": "Zero velocity",
+                        "buttonColor": "#e15759",
+                        "value": "{\n  \"linear\": {\n    \"x\": 0.0,\n    \"y\": 0.0,\n    \"z\": 0.0\n  },\n  \"angular\": {\n    \"x\": 0.0,\n    \"y\": 0.0,\n    \"z\": 0.0\n  }\n}"
+                      },
+                      "title": "Publish zero velocity",
+                      "version": 1
+                    },
+                    "size": 0.25
+                  },
+                  {
+                    "panel": {
+                      "type": "panel",
+                      "panelType": "Publish",
+                      "config": {
+                        "topicName": "/abyss/cmd/pose",
+                        "datatype": "geometry_msgs/msg/PoseStamped",
+                        "buttonText": "Depth -0.5 m",
+                        "buttonColor": "#4e79a7",
+                        "value": "{\n  \"header\": {\n    \"frame_id\": \"odom\"\n  },\n  \"pose\": {\n    \"position\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": -0.5\n    },\n    \"orientation\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0,\n      \"w\": 1.0\n    }\n  }\n}"
+                      },
+                      "title": "Publish target depth -0.5m",
+                      "version": 1
+                    },
+                    "size": 0.25
+                  },
+                  {
+                    "panel": {
+                      "type": "panel",
+                      "panelType": "RawMessages",
+                      "config": {
+                        "diffEnabled": false,
+                        "defaultExpanded": false,
+                        "topicPath": "/joy",
+                        "fontSize": 12
+                      },
+                      "title": "Joy",
+                      "version": 1
+                    },
+                    "size": 0.25
+                  },
+                  {
+                    "panel": {
+                      "type": "panel",
+                      "panelType": "RawMessages",
+                      "config": {
+                        "diffEnabled": false,
+                        "defaultExpanded": false,
+                        "topicPath": "/abyss/cmd/vel",
+                        "fontSize": 12
+                      },
+                      "title": "Cmd vel",
+                      "version": 1
+                    },
+                    "size": 0.25
+                  },
+                  {
+                    "panel": {
+                      "type": "panel",
+                      "panelType": "RawMessages",
+                      "config": {
+                        "diffEnabled": false,
+                        "defaultExpanded": false,
+                        "topicPath": "/abyss/cmd/pose",
+                        "fontSize": 12
+                      },
+                      "title": "Cmd pose",
+                      "version": 1
+                    },
+                    "size": 0.25
+                  },
+                  {
+                    "panel": {
+                      "type": "panel",
+                      "panelType": "RawMessages",
+                      "config": {
+                        "diffEnabled": false,
+                        "defaultExpanded": false,
+                        "topicPath": "/abyss/control/thrust",
+                        "fontSize": 12
+                      },
+                      "title": "Thrust",
+                      "version": 1
+                    },
+                    "size": 0.25
+                  }
+                ],
+                "title": "Command tools and raw messages"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "title": "Topology",
+        "content": {
+          "type": "split",
+          "direction": "row",
+          "items": [
+            {
+              "proportion": 1,
+              "content": {
+                "type": "panel",
+                "panelType": "TopicGraph",
+                "title": "Topic graph",
+                "version": 1
+              }
+            },
+            {
+              "proportion": 1,
+              "content": {
+                "type": "split",
+                "direction": "column",
+                "items": [
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "TransformTree",
+                      "title": "TF tree",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Log",
+                      "config": {
+                        "searchTerms": [
+                          "/abyss",
+                          "udp",
+                          "ekf",
+                          "thruster",
+                          "gazebo"
+                        ],
+                        "minLogLevel": 2,
+                        "topicToRender": "/rosout"
+                      },
+                      "title": "ROS logs",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 0.75,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "DataSourceInfo",
+                      "title": "Data source",
+                      "version": 1
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

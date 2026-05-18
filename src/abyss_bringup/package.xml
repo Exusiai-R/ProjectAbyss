@@ -13,6 +13,7 @@
   <exec_depend>abyss_control</exec_depend>
   <exec_depend>abyss_description</exec_depend>
   <exec_depend>abyss_filter</exec_depend>
+  <exec_depend>foxglove_bridge</exec_depend>
   <exec_depend>imu_filter_madgwick</exec_depend>
   <exec_depend>joy</exec_depend>
   <exec_depend>launch</exec_depend>

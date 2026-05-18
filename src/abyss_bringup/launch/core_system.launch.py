@@ -13,6 +13,7 @@ def generate_launch_description():
     urdf_file = os.path.join(description_pkg_path, 'urdf', 'ROS_o1.urdf')
     simulation_launch = os.path.join(description_pkg_path, 'launch', 'simulation.launch.py')
     sim = LaunchConfiguration('sim')
+    foxglove = LaunchConfiguration('foxglove')
     use_sim_time = ParameterValue(sim, value_type=bool)
 
     with open(urdf_file, 'r') as infp:
@@ -24,10 +25,23 @@ def generate_launch_description():
             default_value='false',
             description='Set true to run Gazebo offline simulation instead of the UDP hardware link.'
         ),
+        DeclareLaunchArgument(
+            'foxglove',
+            default_value='false',
+            description='Set true to start foxglove_bridge for live visualization and parameter tuning.'
+        ),
 
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(simulation_launch),
             condition=IfCondition(sim),
+        ),
+
+        Node(
+            package='foxglove_bridge',
+            executable='foxglove_bridge',
+            name='foxglove_bridge',
+            output='screen',
+            condition=IfCondition(foxglove),
         ),
 
         # =====================================================================

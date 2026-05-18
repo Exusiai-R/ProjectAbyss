@@ -5,6 +5,7 @@ from sensor_msgs.msg import Imu, JointState, MagneticField
 from nav_msgs.msg import Odometry
 # 【新增】引入 Int16MultiArray 用于发布 PWM 数组
 from std_msgs.msg import Float32MultiArray, UInt8, Int16MultiArray
+from rcl_interfaces.msg import SetParametersResult
 import socket
 import struct
 import threading
@@ -36,7 +37,8 @@ class UDPDriverNode(Node):
         self.force_data = [0.0] * 6 
         self.extra_pwm = [0] * 3
         self.claw_state = 0x00
-        self.declare_parameter('magnetic_field_scale', 1.0)
+        self.declare_runtime_parameters()
+        self.add_on_set_parameters_callback(self.on_param_update)
 
         self.receive_thread = threading.Thread(target=self.receive_loop, daemon=True)
         self.receive_thread.start()
@@ -44,6 +46,92 @@ class UDPDriverNode(Node):
         self.create_timer(0.02, self.transmit_loop)
 
         self.get_logger().info(f"UDP 驱动启动完毕 (端口: {self.udp_port})。已开放 PWM 调试监控节点。")
+
+    def declare_runtime_parameters(self):
+        defaults = {
+            'magnetic_field_scale': 1.0,
+            'pwm_neutral': 1500.0,
+            'pwm_min': 1100.0,
+            'pwm_max': 1900.0,
+            'bldc_force_deadzone': 0.05,
+            'bldc_pwm_deadband': 25.0,
+            'bldc_k': 73.0,
+            'dc_force_deadzone': 0.02,
+            'dc_pwm_deadband': 30.0,
+            'dc_k_forward': 236.0,
+            'dc_k_backward': 302.0,
+            'dc_min_force': -1.5,
+            'dc_max_force': 2.45,
+        }
+
+        for name, value in defaults.items():
+            self.declare_parameter(name, value)
+
+        self.apply_runtime_params({
+            name: float(self.get_parameter(name).value)
+            for name in defaults
+        })
+
+    def current_runtime_params(self):
+        return {
+            'magnetic_field_scale': self.magnetic_field_scale,
+            'pwm_neutral': self.pwm_neutral,
+            'pwm_min': self.pwm_min,
+            'pwm_max': self.pwm_max,
+            'bldc_force_deadzone': self.bldc_force_deadzone,
+            'bldc_pwm_deadband': self.bldc_pwm_deadband,
+            'bldc_k': self.bldc_k,
+            'dc_force_deadzone': self.dc_force_deadzone,
+            'dc_pwm_deadband': self.dc_pwm_deadband,
+            'dc_k_forward': self.dc_k_forward,
+            'dc_k_backward': self.dc_k_backward,
+            'dc_min_force': self.dc_min_force,
+            'dc_max_force': self.dc_max_force,
+        }
+
+    def apply_runtime_params(self, values):
+        for name, value in values.items():
+            setattr(self, name, float(value))
+
+    def validate_runtime_params(self, values):
+        for name, value in values.items():
+            if not math.isfinite(value):
+                return f'{name} must be finite'
+
+        if values['magnetic_field_scale'] <= 0.0:
+            return 'magnetic_field_scale must be > 0.0'
+        if not values['pwm_min'] < values['pwm_neutral'] < values['pwm_max']:
+            return 'pwm_min < pwm_neutral < pwm_max is required'
+        if values['bldc_force_deadzone'] < 0.0 or values['dc_force_deadzone'] < 0.0:
+            return 'force deadzone values must be >= 0.0'
+        if values['bldc_pwm_deadband'] < 0.0 or values['dc_pwm_deadband'] < 0.0:
+            return 'PWM deadband values must be >= 0.0'
+        if values['bldc_k'] < 0.0 or values['dc_k_forward'] < 0.0 or values['dc_k_backward'] < 0.0:
+            return 'PWM force coefficients must be >= 0.0'
+        if not values['dc_min_force'] < 0.0 < values['dc_max_force']:
+            return 'dc_min_force < 0.0 < dc_max_force is required'
+        return ''
+
+    def on_param_update(self, params):
+        next_values = self.current_runtime_params()
+
+        for param in params:
+            if param.name not in next_values:
+                continue
+            try:
+                next_values[param.name] = float(param.value)
+            except (TypeError, ValueError):
+                return SetParametersResult(
+                    successful=False,
+                    reason=f'{param.name} must be numeric',
+                )
+
+        reason = self.validate_runtime_params(next_values)
+        if reason:
+            return SetParametersResult(successful=False, reason=reason)
+
+        self.apply_runtime_params(next_values)
+        return SetParametersResult(successful=True)
 
     def receive_loop(self):
         unpack_fmt = '<BB13fB'
@@ -68,8 +156,6 @@ class UDPDriverNode(Node):
                     mag_x, mag_y, mag_z, depth, s5 = parsed[10:15]
 
                     current_time = self.get_clock().now().to_msg()
-                    magnetic_field_scale = self.get_parameter('magnetic_field_scale').value
-
                     imu_msg = Imu()
                     imu_msg.header.stamp = current_time
                     imu_msg.header.frame_id = "imu_link"
@@ -85,9 +171,9 @@ class UDPDriverNode(Node):
                     mag_msg = MagneticField()
                     mag_msg.header.stamp = current_time
                     mag_msg.header.frame_id = "imu_link"
-                    mag_msg.magnetic_field.x = float(mag_x) * magnetic_field_scale
-                    mag_msg.magnetic_field.y = float(mag_y) * magnetic_field_scale
-                    mag_msg.magnetic_field.z = float(mag_z) * magnetic_field_scale
+                    mag_msg.magnetic_field.x = float(mag_x) * self.magnetic_field_scale
+                    mag_msg.magnetic_field.y = float(mag_y) * self.magnetic_field_scale
+                    mag_msg.magnetic_field.z = float(mag_z) * self.magnetic_field_scale
                     self.mag_pub.publish(mag_msg)
 
                     odom_msg = Odometry()
@@ -129,39 +215,36 @@ class UDPDriverNode(Node):
 
     def bldc_force_to_pwm(self, force):
         """【水平无刷电机】非线性(开方)推力预测模型"""
-        if abs(force) < 0.05:
-            return 1500
-        # 2. 定义电调死区和预测系数 K
-        deadband = 25  # 无刷电调死区补偿 (1475~1525)
-        k_coef = 73.0  # 我们刚才通过 30N 极值推算出的 K 系数
+        if abs(force) < self.bldc_force_deadzone:
+            return int(self.pwm_neutral)
         
         # 3. 核心数学预测公式：PWM = 1500 ± 死区 ± K * sqrt(|Force|)
         sign = 1.0 if force > 0 else -1.0
-        pwm = 1500 + (sign * deadband) + (sign * k_coef * math.sqrt(abs(force)))
+        pwm = (
+            self.pwm_neutral
+            + (sign * self.bldc_pwm_deadband)
+            + (sign * self.bldc_k * math.sqrt(abs(force)))
+        )
         
-        return int(max(min(pwm, 1900), 1100))
+        return int(max(min(pwm, self.pwm_max), self.pwm_min))
         
     def dc_force_to_pwm(self, force):
         """【垂直打窝船有刷电机】非对称、非线性(开方)推力预测模型"""
-        if abs(force) < 0.02:
-            return 1500
-            
-        deadband = 30  # 有刷电调通常死区更大 (1470~1530)
+        if abs(force) < self.dc_force_deadzone:
+            return int(self.pwm_neutral)
         
         # 1. 物理限幅：算法要的力再大，物理上也只能输出 2.45N 和 -1.5N
-        force = max(min(force, 2.45), -1.5)
+        force = max(min(force, self.dc_max_force), self.dc_min_force)
         
         # 2. 核心数学预测公式 (正反转分开预测)
         if force > 0:
             # 正向：推力上限大，K 系数较小
-            k_forward = 236.0 
-            pwm = 1500 + deadband + k_forward * math.sqrt(force)
+            pwm = self.pwm_neutral + self.dc_pwm_deadband + self.dc_k_forward * math.sqrt(force)
         else:
             # 反向：被挡水导致效率低，需要更大的 K 系数才能逼出推力
-            k_backward = 302.0 
-            pwm = 1500 - deadband - k_backward * math.sqrt(abs(force))
+            pwm = self.pwm_neutral - self.dc_pwm_deadband - self.dc_k_backward * math.sqrt(abs(force))
             
-        return int(max(min(pwm, 1900), 1100))
+        return int(max(min(pwm, self.pwm_max), self.pwm_min))
 
     def transmit_loop(self):
         if self.rov_address is None:

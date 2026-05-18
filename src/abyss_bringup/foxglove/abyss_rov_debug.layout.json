@@ -1,0 +1,662 @@
+{
+  "layout": {
+    "direction": "row",
+    "first": {
+      "direction": "column",
+      "first": "Markdown!scene_note",
+      "second": {
+        "direction": "column",
+        "first": "Parameters!live_parameters",
+        "second": {
+          "direction": "column",
+          "first": "RawMessages!raw_state",
+          "second": {
+            "direction": "row",
+            "first": "Publish!zero_velocity",
+            "second": "RawMessages!rosout",
+            "splitPercentage": 45
+          },
+          "splitPercentage": 55
+        },
+        "splitPercentage": 55
+      },
+      "splitPercentage": 30
+    },
+    "second": {
+      "direction": "column",
+      "first": {
+        "direction": "row",
+        "first": {
+          "direction": "row",
+          "first": "Plot!depth",
+          "second": "Plot!attitude",
+          "splitPercentage": 50
+        },
+        "second": {
+          "direction": "row",
+          "first": "Plot!imu_rpy",
+          "second": "Plot!ekf_rpy",
+          "splitPercentage": 50
+        },
+        "splitPercentage": 50
+      },
+      "second": {
+        "direction": "column",
+        "first": {
+          "direction": "row",
+          "first": {
+            "direction": "row",
+            "first": "Plot!imu_raw_accel",
+            "second": "Plot!imu_raw_gyro",
+            "splitPercentage": 50
+          },
+          "second": {
+            "direction": "row",
+            "first": "Plot!imu_filtered_accel",
+            "second": "Plot!imu_filtered_gyro",
+            "splitPercentage": 50
+          },
+          "splitPercentage": 50
+        },
+        "second": {
+          "direction": "column",
+          "first": {
+            "direction": "row",
+            "first": {
+              "direction": "row",
+              "first": "Plot!mag",
+              "second": "Plot!control_wrench",
+              "splitPercentage": 50
+            },
+            "second": {
+              "direction": "row",
+              "first": "Plot!thrusters",
+              "second": "Plot!pwm",
+              "splitPercentage": 50
+            },
+            "splitPercentage": 50
+          },
+          "second": {
+            "direction": "row",
+            "first": {
+              "direction": "row",
+              "first": "RawMessages!raw_imu_raw",
+              "second": "RawMessages!raw_imu",
+              "splitPercentage": 50
+            },
+            "second": {
+              "direction": "row",
+              "first": "RawMessages!raw_mag",
+              "second": {
+                "direction": "row",
+                "first": "RawMessages!raw_imu_rpy",
+                "second": "RawMessages!raw_ekf_rpy",
+                "splitPercentage": 50
+              },
+              "splitPercentage": 38
+            },
+            "splitPercentage": 46
+          },
+          "splitPercentage": 72
+        },
+        "splitPercentage": 44
+      },
+      "splitPercentage": 26
+    },
+    "splitPercentage": 24
+  },
+  "savedProps": {
+    "Markdown!scene_note": {
+      "renderMode": "static",
+      "markdown": "# Abyss ROV debug\n\nThis import-safe layout only embeds panel types already verified in\nyour Foxglove build: `Markdown`, `Parameters`, `RawMessages`,\n`Plot`, and `Publish`.\n\nIMU debug topics:\n\n- `/abyss/debug/imu_rpy_deg`: filtered IMU roll/pitch/yaw in degrees\n- `/abyss/debug/ekf_rpy_deg`: EKF roll/pitch/yaw in degrees\n- `/abyss/debug/mag_norm`: magnetic field norm\n\nParameter sliders:\n\n1. Build/install `foxglove/extensions/abyss_parameter_tuner`\n2. Add panel -> `Abyss Parameter Tuner`\n3. Keep this `Parameters` panel open to confirm ROS writes\n\n3D panel is still manual because imported legacy JSON 3D panel\ntype names are rejected by recent Foxglove builds:\n\n1. Add panel -> 3D\n2. Fixed frame: `odom`\n3. Display/follow frame: `base_link`\n4. Enable `/tf`, `/tf_static`, and `/abyss/state/odom` if shown\n\nThen save the layout inside Foxglove."
+    },
+    "Parameters!live_parameters": {},
+    "RawMessages!raw_state": {
+      "topicPath": "/abyss/state/odom",
+      "diffTopicPath": "",
+      "diffMethod": "custom",
+      "diffEnabled": false,
+      "showFullMessageForDiff": false,
+      "defaultExpanded": false,
+      "fontSize": 12
+    },
+    "RawMessages!raw_imu_raw": {
+      "topicPath": "/abyss/sensor/imu_raw",
+      "diffTopicPath": "",
+      "diffMethod": "custom",
+      "diffEnabled": false,
+      "showFullMessageForDiff": false,
+      "defaultExpanded": false,
+      "fontSize": 12
+    },
+    "RawMessages!raw_imu": {
+      "topicPath": "/abyss/sensor/imu",
+      "diffTopicPath": "",
+      "diffMethod": "custom",
+      "diffEnabled": false,
+      "showFullMessageForDiff": false,
+      "defaultExpanded": false,
+      "fontSize": 12
+    },
+    "RawMessages!raw_mag": {
+      "topicPath": "/abyss/sensor/mag",
+      "diffTopicPath": "",
+      "diffMethod": "custom",
+      "diffEnabled": false,
+      "showFullMessageForDiff": false,
+      "defaultExpanded": false,
+      "fontSize": 12
+    },
+    "RawMessages!raw_imu_rpy": {
+      "topicPath": "/abyss/debug/imu_rpy_deg",
+      "diffTopicPath": "",
+      "diffMethod": "custom",
+      "diffEnabled": false,
+      "showFullMessageForDiff": false,
+      "defaultExpanded": false,
+      "fontSize": 12
+    },
+    "RawMessages!raw_ekf_rpy": {
+      "topicPath": "/abyss/debug/ekf_rpy_deg",
+      "diffTopicPath": "",
+      "diffMethod": "custom",
+      "diffEnabled": false,
+      "showFullMessageForDiff": false,
+      "defaultExpanded": false,
+      "fontSize": 12
+    },
+    "Plot!depth": {
+      "paths": [
+        {
+          "value": "/abyss/sensor/depth.pose.pose.position.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/state/odom.pose.pose.position.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/cmd/pose.pose.position.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "minYValue": -5,
+      "maxYValue": 1,
+      "showLegend": true,
+      "xAxisVal": "timestamp",
+      "isSynced": true,
+      "followingViewWidth": 30,
+      "legendDisplay": "top",
+      "showPlotValuesInLegend": true,
+      "sidebarDimension": 240,
+      "panelTitle": "Depth"
+    },
+    "Plot!attitude": {
+      "paths": [
+        {
+          "value": "/abyss/state/odom.pose.pose.orientation.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/state/odom.pose.pose.orientation.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/state/odom.pose.pose.orientation.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/state/odom.pose.pose.orientation.w",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/imu.orientation.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/imu.orientation.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/imu.orientation.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/imu.orientation.w",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "minYValue": -1.1,
+      "maxYValue": 1.1,
+      "showLegend": true,
+      "xAxisVal": "timestamp",
+      "isSynced": true,
+      "followingViewWidth": 30,
+      "legendDisplay": "top",
+      "showPlotValuesInLegend": true,
+      "sidebarDimension": 240,
+      "panelTitle": "Attitude quaternion"
+    },
+    "Plot!imu_rpy": {
+      "paths": [
+        {
+          "value": "/abyss/debug/imu_rpy_deg.vector.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/debug/imu_rpy_deg.vector.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/debug/imu_rpy_deg.vector.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "minYValue": -180,
+      "maxYValue": 180,
+      "showLegend": true,
+      "xAxisVal": "timestamp",
+      "isSynced": true,
+      "followingViewWidth": 30,
+      "legendDisplay": "top",
+      "showPlotValuesInLegend": true,
+      "sidebarDimension": 240,
+      "panelTitle": "Filtered IMU RPY deg"
+    },
+    "Plot!ekf_rpy": {
+      "paths": [
+        {
+          "value": "/abyss/debug/ekf_rpy_deg.vector.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/debug/ekf_rpy_deg.vector.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/debug/ekf_rpy_deg.vector.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "minYValue": -180,
+      "maxYValue": 180,
+      "showLegend": true,
+      "xAxisVal": "timestamp",
+      "isSynced": true,
+      "followingViewWidth": 30,
+      "legendDisplay": "top",
+      "showPlotValuesInLegend": true,
+      "sidebarDimension": 240,
+      "panelTitle": "EKF RPY deg"
+    },
+    "Plot!imu_raw_accel": {
+      "paths": [
+        {
+          "value": "/abyss/sensor/imu_raw.linear_acceleration.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/imu_raw.linear_acceleration.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/imu_raw.linear_acceleration.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/imu/data_raw.linear_acceleration.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/imu/data_raw.linear_acceleration.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/imu/data_raw.linear_acceleration.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "minYValue": -20,
+      "maxYValue": 20,
+      "showLegend": true,
+      "xAxisVal": "timestamp",
+      "isSynced": true,
+      "followingViewWidth": 30,
+      "legendDisplay": "top",
+      "showPlotValuesInLegend": true,
+      "sidebarDimension": 240,
+      "panelTitle": "IMU raw accel"
+    },
+    "Plot!imu_raw_gyro": {
+      "paths": [
+        {
+          "value": "/abyss/sensor/imu_raw.angular_velocity.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/imu_raw.angular_velocity.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/imu_raw.angular_velocity.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/imu/data_raw.angular_velocity.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/imu/data_raw.angular_velocity.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/imu/data_raw.angular_velocity.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "minYValue": -5,
+      "maxYValue": 5,
+      "showLegend": true,
+      "xAxisVal": "timestamp",
+      "isSynced": true,
+      "followingViewWidth": 30,
+      "legendDisplay": "top",
+      "showPlotValuesInLegend": true,
+      "sidebarDimension": 240,
+      "panelTitle": "IMU raw gyro"
+    },
+    "Plot!imu_filtered_accel": {
+      "paths": [
+        {
+          "value": "/abyss/sensor/imu.linear_acceleration.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/imu.linear_acceleration.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/imu.linear_acceleration.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "minYValue": -20,
+      "maxYValue": 20,
+      "showLegend": true,
+      "xAxisVal": "timestamp",
+      "isSynced": true,
+      "followingViewWidth": 30,
+      "legendDisplay": "top",
+      "showPlotValuesInLegend": true,
+      "sidebarDimension": 240,
+      "panelTitle": "IMU filtered accel"
+    },
+    "Plot!imu_filtered_gyro": {
+      "paths": [
+        {
+          "value": "/abyss/sensor/imu.angular_velocity.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/imu.angular_velocity.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/imu.angular_velocity.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "minYValue": -5,
+      "maxYValue": 5,
+      "showLegend": true,
+      "xAxisVal": "timestamp",
+      "isSynced": true,
+      "followingViewWidth": 30,
+      "legendDisplay": "top",
+      "showPlotValuesInLegend": true,
+      "sidebarDimension": 240,
+      "panelTitle": "IMU filtered gyro"
+    },
+    "Plot!mag": {
+      "paths": [
+        {
+          "value": "/abyss/sensor/mag.magnetic_field.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/mag.magnetic_field.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/mag.magnetic_field.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/debug/mag_norm.data",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/status.data[2]",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/status.data[3]",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/sensor/status.data[4]",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "minYValue": "",
+      "maxYValue": "",
+      "showLegend": true,
+      "xAxisVal": "timestamp",
+      "isSynced": true,
+      "followingViewWidth": 30,
+      "legendDisplay": "top",
+      "showPlotValuesInLegend": true,
+      "sidebarDimension": 240,
+      "panelTitle": "Magnetic field"
+    },
+    "Plot!control_wrench": {
+      "paths": [
+        {
+          "value": "/abyss/control/wrench.force.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/control/wrench.force.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/control/wrench.force.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/control/wrench.torque.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/control/wrench.torque.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/control/wrench.torque.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "minYValue": "",
+      "maxYValue": "",
+      "showLegend": true,
+      "xAxisVal": "timestamp",
+      "isSynced": true,
+      "followingViewWidth": 30,
+      "legendDisplay": "top",
+      "showPlotValuesInLegend": true,
+      "sidebarDimension": 240,
+      "panelTitle": "Control wrench"
+    },
+    "Plot!thrusters": {
+      "paths": [
+        {
+          "value": "/abyss/control/thrust.effort[0]",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/control/thrust.effort[1]",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/control/thrust.effort[2]",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/control/thrust.effort[3]",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/control/thrust.effort[4]",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/control/thrust.effort[5]",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "minYValue": "",
+      "maxYValue": "",
+      "showLegend": true,
+      "xAxisVal": "timestamp",
+      "isSynced": true,
+      "followingViewWidth": 30,
+      "legendDisplay": "top",
+      "showPlotValuesInLegend": true,
+      "sidebarDimension": 240,
+      "panelTitle": "Thruster effort"
+    },
+    "Plot!pwm": {
+      "paths": [
+        {
+          "value": "/abyss/debug/pwm.data[0]",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/debug/pwm.data[1]",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/debug/pwm.data[2]",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/debug/pwm.data[3]",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/debug/pwm.data[4]",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/debug/pwm.data[5]",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "minYValue": 1000,
+      "maxYValue": 2000,
+      "showLegend": true,
+      "xAxisVal": "timestamp",
+      "isSynced": true,
+      "followingViewWidth": 30,
+      "legendDisplay": "top",
+      "showPlotValuesInLegend": true,
+      "sidebarDimension": 240,
+      "panelTitle": "PWM"
+    },
+    "Publish!zero_velocity": {
+      "topicName": "/abyss/cmd/vel",
+      "datatype": "geometry_msgs/msg/Twist",
+      "buttonText": "Zero velocity",
+      "buttonColor": "#e15759",
+      "advancedView": true,
+      "value": "{\n  \"linear\": {\n    \"x\": 0.0,\n    \"y\": 0.0,\n    \"z\": 0.0\n  },\n  \"angular\": {\n    \"x\": 0.0,\n    \"y\": 0.0,\n    \"z\": 0.0\n  }\n}"
+    },
+    "RawMessages!rosout": {
+      "topicPath": "/rosout",
+      "diffTopicPath": "",
+      "diffMethod": "custom",
+      "diffEnabled": false,
+      "showFullMessageForDiff": false,
+      "defaultExpanded": false,
+      "fontSize": 12
+    }
+  },
+  "globalVariables": {
+    "depth_target": -0.5
+  },
+  "userNodes": {},
+  "linkedGlobalVariables": [],
+  "playbackConfig": {
+    "speed": 1
+  }
+}

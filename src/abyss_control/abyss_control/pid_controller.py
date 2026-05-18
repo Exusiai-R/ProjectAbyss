@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
+import math
+
 import rclpy
 from rclpy.node import Node
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import Wrench, PoseStamped, Twist
-import math
+from rcl_interfaces.msg import SetParametersResult
 
 class HybridROVController(Node):
     def __init__(self):
@@ -19,11 +21,20 @@ class HybridROVController(Node):
             'pitch': {'p': 20.0, 'i': 0.0,  'd': 5.0},  
             'yaw':   {'p': 5.0,  'i': 0.0,  'd': 2.0}   # 温和的锁死参数
         }
+        self.pid_axes = tuple(pid_defaults.keys())
+        self.pid_gains = {}
         
         for axis, params in pid_defaults.items():
             self.declare_parameter(f'kp_{axis}', params['p'])
             self.declare_parameter(f'ki_{axis}', params['i'])
             self.declare_parameter(f'kd_{axis}', params['d'])
+            self.pid_gains[axis] = {
+                'p': float(self.get_parameter(f'kp_{axis}').value),
+                'i': float(self.get_parameter(f'ki_{axis}').value),
+                'd': float(self.get_parameter(f'kd_{axis}').value),
+            }
+
+        self.add_on_set_parameters_callback(self.on_param_update)
 
         # --- 2. 状态与目标缓存 ---
         self.current_pose = {'z': 0.0, 'roll': 0.0, 'pitch': 0.0, 'yaw': 0.0}
@@ -54,6 +65,38 @@ class HybridROVController(Node):
         self.create_timer(self.dt, self.control_loop)
         
         self.get_logger().info("工业级混合大脑已启动 (双模态Yaw + DOB自适应浮力学习)...")
+
+    def on_param_update(self, params):
+        updates = []
+        for param in params:
+            parts = param.name.split('_', 1)
+            if len(parts) != 2:
+                continue
+
+            prefix, axis = parts
+            if prefix not in ('kp', 'ki', 'kd') or axis not in self.pid_axes:
+                continue
+
+            try:
+                value = float(param.value)
+            except (TypeError, ValueError):
+                return SetParametersResult(
+                    successful=False,
+                    reason=f'{param.name} must be numeric',
+                )
+
+            if not math.isfinite(value) or value < 0.0:
+                return SetParametersResult(
+                    successful=False,
+                    reason=f'{param.name} must be a finite value >= 0.0',
+                )
+
+            updates.append((axis, {'kp': 'p', 'ki': 'i', 'kd': 'd'}[prefix], value))
+
+        for axis, gain_name, value in updates:
+            self.pid_gains[axis][gain_name] = value
+
+        return SetParametersResult(successful=True)
 
     def quaternion_to_euler(self, q):
         sinr_cosp = 2 * (q.w * q.x + q.y * q.z)
@@ -88,9 +131,10 @@ class HybridROVController(Node):
         self.target_vel['vyaw'] = msg.angular.z
 
     def calculate_pid(self, axis, error, derivative, max_integral, max_output):
-        kp = self.get_parameter(f'kp_{axis}').value
-        ki = self.get_parameter(f'ki_{axis}').value
-        kd = self.get_parameter(f'kd_{axis}').value
+        gains = self.pid_gains[axis]
+        kp = gains['p']
+        ki = gains['i']
+        kd = gains['d']
         
         if axis in ['yaw', 'roll', 'pitch'] and abs(error) < 0.035:
             self.integrals[axis] = 0.0

@@ -4,6 +4,7 @@ from copy import deepcopy
 
 import rclpy
 from nav_msgs.msg import Odometry
+from rcl_interfaces.msg import SetParametersResult
 from rclpy.node import Node
 from sensor_msgs.msg import Imu, JointState
 from std_msgs.msg import Float32MultiArray, Int16MultiArray
@@ -32,9 +33,8 @@ class SimDataBridgeNode(Node):
         ]
         self.force_data = [0.0] * len(self.motor_names)
         self.current_depth = 0.0
-        self.sim_temperature = 25.0
-        self.sim_status = 0.0
-        self.sim_magnetic_field = [0.0, 0.0, 0.0]
+        self.declare_runtime_parameters()
+        self.add_on_set_parameters_callback(self.on_param_update)
 
         self.create_timer(0.02, self.publish_pwm)
         self.create_timer(0.05, self.publish_status)
@@ -42,6 +42,98 @@ class SimDataBridgeNode(Node):
         self.get_logger().info(
             'Sim data bridge started: Gazebo raw topics are mirrored to hardware-compatible topics.'
         )
+
+    def declare_runtime_parameters(self):
+        defaults = {
+            'sim_temperature': 25.0,
+            'sim_status': 0.0,
+            'sim_magnetic_field_x': 0.0,
+            'sim_magnetic_field_y': 0.0,
+            'sim_magnetic_field_z': 0.0,
+            'pwm_neutral': 1500.0,
+            'pwm_min': 1100.0,
+            'pwm_max': 1900.0,
+            'bldc_force_deadzone': 0.05,
+            'bldc_pwm_deadband': 25.0,
+            'bldc_k': 73.0,
+            'dc_force_deadzone': 0.02,
+            'dc_pwm_deadband': 30.0,
+            'dc_k_forward': 236.0,
+            'dc_k_backward': 302.0,
+            'dc_min_force': -1.5,
+            'dc_max_force': 2.45,
+        }
+
+        for name, value in defaults.items():
+            self.declare_parameter(name, value)
+
+        self.apply_runtime_params({
+            name: float(self.get_parameter(name).value)
+            for name in defaults
+        })
+
+    def current_runtime_params(self):
+        return {
+            'sim_temperature': self.sim_temperature,
+            'sim_status': self.sim_status,
+            'sim_magnetic_field_x': self.sim_magnetic_field_x,
+            'sim_magnetic_field_y': self.sim_magnetic_field_y,
+            'sim_magnetic_field_z': self.sim_magnetic_field_z,
+            'pwm_neutral': self.pwm_neutral,
+            'pwm_min': self.pwm_min,
+            'pwm_max': self.pwm_max,
+            'bldc_force_deadzone': self.bldc_force_deadzone,
+            'bldc_pwm_deadband': self.bldc_pwm_deadband,
+            'bldc_k': self.bldc_k,
+            'dc_force_deadzone': self.dc_force_deadzone,
+            'dc_pwm_deadband': self.dc_pwm_deadband,
+            'dc_k_forward': self.dc_k_forward,
+            'dc_k_backward': self.dc_k_backward,
+            'dc_min_force': self.dc_min_force,
+            'dc_max_force': self.dc_max_force,
+        }
+
+    def apply_runtime_params(self, values):
+        for name, value in values.items():
+            setattr(self, name, float(value))
+
+    def validate_runtime_params(self, values):
+        for name, value in values.items():
+            if not math.isfinite(value):
+                return f'{name} must be finite'
+
+        if not values['pwm_min'] < values['pwm_neutral'] < values['pwm_max']:
+            return 'pwm_min < pwm_neutral < pwm_max is required'
+        if values['bldc_force_deadzone'] < 0.0 or values['dc_force_deadzone'] < 0.0:
+            return 'force deadzone values must be >= 0.0'
+        if values['bldc_pwm_deadband'] < 0.0 or values['dc_pwm_deadband'] < 0.0:
+            return 'PWM deadband values must be >= 0.0'
+        if values['bldc_k'] < 0.0 or values['dc_k_forward'] < 0.0 or values['dc_k_backward'] < 0.0:
+            return 'PWM force coefficients must be >= 0.0'
+        if not values['dc_min_force'] < 0.0 < values['dc_max_force']:
+            return 'dc_min_force < 0.0 < dc_max_force is required'
+        return ''
+
+    def on_param_update(self, params):
+        next_values = self.current_runtime_params()
+
+        for param in params:
+            if param.name not in next_values:
+                continue
+            try:
+                next_values[param.name] = float(param.value)
+            except (TypeError, ValueError):
+                return SetParametersResult(
+                    successful=False,
+                    reason=f'{param.name} must be numeric',
+                )
+
+        reason = self.validate_runtime_params(next_values)
+        if reason:
+            return SetParametersResult(successful=False, reason=reason)
+
+        self.apply_runtime_params(next_values)
+        return SetParametersResult(successful=True)
 
     def imu_cb(self, msg):
         imu_msg = deepcopy(msg)
@@ -76,9 +168,9 @@ class SimDataBridgeNode(Node):
         status_msg.data = [
             self.sim_temperature,
             self.sim_status,
-            self.sim_magnetic_field[0],
-            self.sim_magnetic_field[1],
-            self.sim_magnetic_field[2],
+            self.sim_magnetic_field_x,
+            self.sim_magnetic_field_y,
+            self.sim_magnetic_field_z,
             self.current_depth,
             0.0,
         ]
@@ -97,24 +189,25 @@ class SimDataBridgeNode(Node):
         self.debug_pwm_pub.publish(pwm_msg)
 
     def bldc_force_to_pwm(self, force):
-        if abs(force) < 0.05:
-            return 1500
-        deadband = 25
-        k_coef = 73.0
+        if abs(force) < self.bldc_force_deadzone:
+            return int(self.pwm_neutral)
         sign = 1.0 if force > 0 else -1.0
-        pwm = 1500 + (sign * deadband) + (sign * k_coef * math.sqrt(abs(force)))
-        return int(max(min(pwm, 1900), 1100))
+        pwm = (
+            self.pwm_neutral
+            + (sign * self.bldc_pwm_deadband)
+            + (sign * self.bldc_k * math.sqrt(abs(force)))
+        )
+        return int(max(min(pwm, self.pwm_max), self.pwm_min))
 
     def dc_force_to_pwm(self, force):
-        if abs(force) < 0.02:
-            return 1500
-        deadband = 30
-        force = max(min(force, 2.45), -1.5)
+        if abs(force) < self.dc_force_deadzone:
+            return int(self.pwm_neutral)
+        force = max(min(force, self.dc_max_force), self.dc_min_force)
         if force > 0:
-            pwm = 1500 + deadband + 236.0 * math.sqrt(force)
+            pwm = self.pwm_neutral + self.dc_pwm_deadband + self.dc_k_forward * math.sqrt(force)
         else:
-            pwm = 1500 - deadband - 280.0 * math.sqrt(abs(force))
-        return int(max(min(pwm, 1900), 1100))
+            pwm = self.pwm_neutral - self.dc_pwm_deadband - self.dc_k_backward * math.sqrt(abs(force))
+        return int(max(min(pwm, self.pwm_max), self.pwm_min))
 
 
 def main(args=None):

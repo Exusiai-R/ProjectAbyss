@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
+import math
+
 import rclpy
 from rclpy.node import Node
 import numpy as np
 from sensor_msgs.msg import Imu
-from std_msgs.msg import Float32
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import Quaternion
-import math
+from rcl_interfaces.msg import SetParametersResult
 
 # 导入刚才写的独立数学模块
 from .ekf_core import ExtendedKalmanFilter
@@ -41,10 +42,14 @@ class AUVStateEstimatorNode(Node):
         
         self.ekf = ExtendedKalmanFilter(dim_x=12)
         
-        # 初始化协方差参数 (可调参)
-        self.Q = np.eye(12) * 0.05  # 过程噪声
-        self.R_depth = np.array([[0.1]]) # 深度计测量噪声
-        self.R_imu = np.eye(6) * 0.1    # IMU 测量噪声
+        self.declare_parameter('Q', 0.05)
+        self.declare_parameter('R_depth', 0.1)
+        self.declare_parameter('R_imu', 0.1)
+        self.q_process = float(self.get_parameter('Q').value)
+        self.r_depth = float(self.get_parameter('R_depth').value)
+        self.r_imu = float(self.get_parameter('R_imu').value)
+        self.update_noise_matrices()
+        self.add_on_set_parameters_callback(self.on_param_update)
         
         self.last_time = self.get_clock().now()
 
@@ -52,6 +57,56 @@ class AUVStateEstimatorNode(Node):
         self.create_subscription(Odometry, '/abyss/sensor/depth', self.depth_callback, 10)
         
         self.odom_pub = self.create_publisher(Odometry, '/abyss/state/odom', 10)
+
+    def update_noise_matrices(self):
+        self.Q = np.eye(12) * self.q_process
+        self.R_depth = np.array([[self.r_depth]])
+        self.R_imu = np.eye(6) * self.r_imu
+
+    def on_param_update(self, params):
+        next_values = {
+            'Q': self.q_process,
+            'R_depth': self.r_depth,
+            'R_imu': self.r_imu,
+        }
+
+        for param in params:
+            if param.name not in next_values:
+                continue
+
+            try:
+                value = float(param.value)
+            except (TypeError, ValueError):
+                return SetParametersResult(
+                    successful=False,
+                    reason=f'{param.name} must be numeric',
+                )
+
+            if not math.isfinite(value):
+                return SetParametersResult(
+                    successful=False,
+                    reason=f'{param.name} must be finite',
+                )
+
+            if param.name == 'Q':
+                if value < 0.0:
+                    return SetParametersResult(
+                        successful=False,
+                        reason='Q must be >= 0.0',
+                    )
+            elif value <= 0.0:
+                return SetParametersResult(
+                    successful=False,
+                    reason=f'{param.name} must be > 0.0',
+                )
+
+            next_values[param.name] = value
+
+        self.q_process = next_values['Q']
+        self.r_depth = next_values['R_depth']
+        self.r_imu = next_values['R_imu']
+        self.update_noise_matrices()
+        return SetParametersResult(successful=True)
 
     def depth_callback(self, msg):
         # 1. 触发预测步
