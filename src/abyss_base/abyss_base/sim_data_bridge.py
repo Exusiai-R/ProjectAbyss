@@ -6,7 +6,7 @@ import rclpy
 from nav_msgs.msg import Odometry
 from rcl_interfaces.msg import SetParametersResult
 from rclpy.node import Node
-from sensor_msgs.msg import Imu, JointState
+from sensor_msgs.msg import Imu, JointState, MagneticField
 from std_msgs.msg import Float32MultiArray, Int16MultiArray
 
 
@@ -14,7 +14,9 @@ class SimDataBridgeNode(Node):
     def __init__(self):
         super().__init__('abyss_sim_data_bridge')
 
+        self.imu_raw_pub = self.create_publisher(Imu, '/abyss/sensor/imu_raw', 10)
         self.imu_pub = self.create_publisher(Imu, '/abyss/sensor/imu', 10)
+        self.mag_pub = self.create_publisher(MagneticField, '/abyss/sensor/mag', 10)
         self.depth_pub = self.create_publisher(Odometry, '/abyss/sensor/depth', 10)
         self.status_pub = self.create_publisher(Float32MultiArray, '/abyss/sensor/status', 10)
         self.debug_pwm_pub = self.create_publisher(Int16MultiArray, '/abyss/debug/pwm', 10)
@@ -37,6 +39,7 @@ class SimDataBridgeNode(Node):
         self.add_on_set_parameters_callback(self.on_param_update)
 
         self.create_timer(0.02, self.publish_pwm)
+        self.create_timer(0.02, self.publish_mag)
         self.create_timer(0.05, self.publish_status)
 
         self.get_logger().info(
@@ -139,6 +142,8 @@ class SimDataBridgeNode(Node):
         imu_msg = deepcopy(msg)
         if not imu_msg.header.frame_id:
             imu_msg.header.frame_id = 'imu_link'
+        raw_msg = deepcopy(imu_msg)
+        self.imu_raw_pub.publish(raw_msg)
         self.imu_pub.publish(imu_msg)
 
     def depth_cb(self, msg):
@@ -175,6 +180,15 @@ class SimDataBridgeNode(Node):
             0.0,
         ]
         self.status_pub.publish(status_msg)
+
+    def publish_mag(self):
+        mag_msg = MagneticField()
+        mag_msg.header.stamp = self.get_clock().now().to_msg()
+        mag_msg.header.frame_id = 'imu_link'
+        mag_msg.magnetic_field.x = self.sim_magnetic_field_x
+        mag_msg.magnetic_field.y = self.sim_magnetic_field_y
+        mag_msg.magnetic_field.z = self.sim_magnetic_field_z
+        self.mag_pub.publish(mag_msg)
 
     def publish_pwm(self):
         pwm_msg = Int16MultiArray()

@@ -104,6 +104,15 @@ def generate_launch_description():
             parameters=[{'use_sim_time': use_sim_time}],
         ),
 
+        # IMU 调试派生量：Euler 角和磁力计模长，供 Foxglove 直接绘图
+        Node(
+            package='abyss_filter',
+            executable='imu_debug_node',
+            name='abyss_imu_debug_node',
+            output='screen',
+            parameters=[{'use_sim_time': use_sim_time}],
+        ),
+
         # =====================================================================
         # 4. 指令输入与遥控层 (新增并对齐规范)
         # =====================================================================

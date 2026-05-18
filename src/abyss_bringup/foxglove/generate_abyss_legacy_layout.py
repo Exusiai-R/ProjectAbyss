@@ -61,65 +61,145 @@ def publish(topic_name, datatype, value, button_text, color):
     }
 
 
-layout = {
-    "layout": split(
-        "row",
+left_tools = split(
+    "column",
+    "Markdown!scene_note",
+    split(
+        "column",
+        "Parameters!live_parameters",
         split(
             "column",
-            "Markdown!scene_note",
+            "RawMessages!raw_state",
             split(
                 "row",
-                "Parameters!live_parameters",
-                "RawMessages!raw_state",
-                55,
+                "Publish!zero_velocity",
+                "RawMessages!rosout",
+                45,
             ),
-            58,
+            55,
         ),
-        split(
-            "column",
-            split(
-                "row",
-                "Plot!depth",
-                "Plot!attitude",
-                50,
-            ),
-            split(
-                "column",
-                split(
-                    "row",
-                    "Plot!control_wrench",
-                    "Plot!thrusters",
-                    50,
-                ),
-                split(
-                    "row",
-                    "Plot!pwm",
-                    split(
-                        "column",
-                        "Publish!zero_velocity",
-                        "RawMessages!rosout",
-                        35,
-                    ),
-                    55,
-                ),
-                50,
-            ),
-            35,
-        ),
-        36,
+        55,
     ),
+    30,
+)
+
+state_plots = split(
+    "row",
+    split(
+        "row",
+        "Plot!depth",
+        "Plot!attitude",
+        50,
+    ),
+    split(
+        "row",
+        "Plot!imu_rpy",
+        "Plot!ekf_rpy",
+        50,
+    ),
+    50,
+)
+
+imu_plots = split(
+    "row",
+    split(
+        "row",
+        "Plot!imu_raw_accel",
+        "Plot!imu_raw_gyro",
+        50,
+    ),
+    split(
+        "row",
+        "Plot!imu_filtered_accel",
+        "Plot!imu_filtered_gyro",
+        50,
+    ),
+    50,
+)
+
+control_plots = split(
+    "row",
+    split(
+        "row",
+        "Plot!mag",
+        "Plot!control_wrench",
+        50,
+    ),
+    split(
+        "row",
+        "Plot!thrusters",
+        "Plot!pwm",
+        50,
+    ),
+    50,
+)
+
+imu_raw_messages = split(
+    "row",
+    split(
+        "row",
+        "RawMessages!raw_imu_raw",
+        "RawMessages!raw_imu",
+        50,
+    ),
+    split(
+        "row",
+        "RawMessages!raw_mag",
+        split(
+            "row",
+            "RawMessages!raw_imu_rpy",
+            "RawMessages!raw_ekf_rpy",
+            50,
+        ),
+        38,
+    ),
+    46,
+)
+
+right_dashboard = split(
+    "column",
+    state_plots,
+    split(
+        "column",
+        imu_plots,
+        split(
+            "column",
+            control_plots,
+            imu_raw_messages,
+            72,
+        ),
+        44,
+    ),
+    26,
+)
+
+layout = {
+    "layout": split("row", left_tools, right_dashboard, 24),
     "savedProps": {
         "Markdown!scene_note": {
             "renderMode": "static",
             "markdown": "\n".join(
                 [
-                    "# 3D panel",
+                    "# Abyss ROV debug",
                     "",
-                    "This import-safe layout intentionally does not embed a 3D panel,",
-                    "because recent Foxglove desktop/web builds reject legacy JSON panel",
-                    "type names such as `3D Panel` and `ThreeDee` during file import.",
+                    "This import-safe layout only embeds panel types already verified in",
+                    "your Foxglove build: `Markdown`, `Parameters`, `RawMessages`,",
+                    "`Plot`, and `Publish`.",
                     "",
-                    "After importing this layout, add it manually:",
+                    "IMU debug topics:",
+                    "",
+                    "- `/abyss/debug/imu_rpy_deg`: filtered IMU roll/pitch/yaw in degrees",
+                    "- `/abyss/debug/ekf_rpy_deg`: EKF roll/pitch/yaw in degrees",
+                    "- `/abyss/debug/mag_norm`: magnetic field norm",
+                    "",
+                    "Parameter sliders:",
+                    "",
+                    "1. Build/install `foxglove/extensions/abyss_parameter_tuner`",
+                    "2. Add panel -> `Abyss Parameter Tuner`",
+                    "3. Keep this `Parameters` panel open to confirm ROS writes",
+                    "",
+                    "3D panel is still manual because imported legacy JSON 3D panel",
+                    "type names are rejected by recent Foxglove builds:",
                     "",
                     "1. Add panel -> 3D",
                     "2. Fixed frame: `odom`",
@@ -132,6 +212,11 @@ layout = {
         },
         "Parameters!live_parameters": {},
         "RawMessages!raw_state": raw("/abyss/state/odom"),
+        "RawMessages!raw_imu_raw": raw("/abyss/sensor/imu_raw"),
+        "RawMessages!raw_imu": raw("/abyss/sensor/imu"),
+        "RawMessages!raw_mag": raw("/abyss/sensor/mag"),
+        "RawMessages!raw_imu_rpy": raw("/abyss/debug/imu_rpy_deg"),
+        "RawMessages!raw_ekf_rpy": raw("/abyss/debug/ekf_rpy_deg"),
         "Plot!depth": plot(
             "Depth",
             [
@@ -156,6 +241,84 @@ layout = {
             ],
             -1.1,
             1.1,
+        ),
+        "Plot!imu_rpy": plot(
+            "Filtered IMU RPY deg",
+            [
+                "/abyss/debug/imu_rpy_deg.vector.x",
+                "/abyss/debug/imu_rpy_deg.vector.y",
+                "/abyss/debug/imu_rpy_deg.vector.z",
+            ],
+            -180,
+            180,
+        ),
+        "Plot!ekf_rpy": plot(
+            "EKF RPY deg",
+            [
+                "/abyss/debug/ekf_rpy_deg.vector.x",
+                "/abyss/debug/ekf_rpy_deg.vector.y",
+                "/abyss/debug/ekf_rpy_deg.vector.z",
+            ],
+            -180,
+            180,
+        ),
+        "Plot!imu_raw_accel": plot(
+            "IMU raw accel",
+            [
+                "/abyss/sensor/imu_raw.linear_acceleration.x",
+                "/abyss/sensor/imu_raw.linear_acceleration.y",
+                "/abyss/sensor/imu_raw.linear_acceleration.z",
+                "/abyss/imu/data_raw.linear_acceleration.x",
+                "/abyss/imu/data_raw.linear_acceleration.y",
+                "/abyss/imu/data_raw.linear_acceleration.z",
+            ],
+            -20,
+            20,
+        ),
+        "Plot!imu_raw_gyro": plot(
+            "IMU raw gyro",
+            [
+                "/abyss/sensor/imu_raw.angular_velocity.x",
+                "/abyss/sensor/imu_raw.angular_velocity.y",
+                "/abyss/sensor/imu_raw.angular_velocity.z",
+                "/abyss/imu/data_raw.angular_velocity.x",
+                "/abyss/imu/data_raw.angular_velocity.y",
+                "/abyss/imu/data_raw.angular_velocity.z",
+            ],
+            -5,
+            5,
+        ),
+        "Plot!imu_filtered_accel": plot(
+            "IMU filtered accel",
+            [
+                "/abyss/sensor/imu.linear_acceleration.x",
+                "/abyss/sensor/imu.linear_acceleration.y",
+                "/abyss/sensor/imu.linear_acceleration.z",
+            ],
+            -20,
+            20,
+        ),
+        "Plot!imu_filtered_gyro": plot(
+            "IMU filtered gyro",
+            [
+                "/abyss/sensor/imu.angular_velocity.x",
+                "/abyss/sensor/imu.angular_velocity.y",
+                "/abyss/sensor/imu.angular_velocity.z",
+            ],
+            -5,
+            5,
+        ),
+        "Plot!mag": plot(
+            "Magnetic field",
+            [
+                "/abyss/sensor/mag.magnetic_field.x",
+                "/abyss/sensor/mag.magnetic_field.y",
+                "/abyss/sensor/mag.magnetic_field.z",
+                "/abyss/debug/mag_norm.data",
+                "/abyss/sensor/status.data[2]",
+                "/abyss/sensor/status.data[3]",
+                "/abyss/sensor/status.data[4]",
+            ],
         ),
         "Plot!control_wrench": plot(
             "Control wrench",
