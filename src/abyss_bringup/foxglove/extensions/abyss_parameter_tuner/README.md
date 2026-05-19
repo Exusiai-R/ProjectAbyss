@@ -14,7 +14,9 @@ parameter names shown by the Foxglove Parameters panel.
 - `/abyss_ekf_node.Q`, `/abyss_ekf_node.R_depth`, `/abyss_ekf_node.R_imu`
 - `/abyss_gamepad_teleop.deadzone`, axis mapping, velocity scales, depth limits,
   and depth step
-- `/abyss_udp_driver.magnetic_field_scale` and PWM conversion parameters
+- `/abyss_udp_driver.magnetic_field_scale` and PWM conversion parameters. The
+  default scale is `1e-6` because the lower controller reports magnetometer
+  values in microtesla and ROS `sensor_msgs/MagneticField` uses tesla.
 - `/abyss_sim_data_bridge` simulated status, magnetic field, and PWM conversion
   parameters
 

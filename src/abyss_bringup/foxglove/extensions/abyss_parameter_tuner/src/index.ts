@@ -76,7 +76,7 @@ function magScaleSlider(): SliderSpec {
     -9,
     0,
     0.05,
-    1,
+    1e-6,
     {
       toParameterValue: (value) => 10 ** value,
       toSliderValue: (value) => Math.log10(Math.max(value, 1e-12)),

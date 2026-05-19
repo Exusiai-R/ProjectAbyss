@@ -49,7 +49,8 @@ class UDPDriverNode(Node):
 
     def declare_runtime_parameters(self):
         defaults = {
-            'magnetic_field_scale': 1.0,
+            # Lower controller sends magnetometer values in uT; ROS MagneticField uses Tesla.
+            'magnetic_field_scale': 1e-6,
             'pwm_neutral': 1500.0,
             'pwm_min': 1100.0,
             'pwm_max': 1900.0,
