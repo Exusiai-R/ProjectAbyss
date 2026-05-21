@@ -116,6 +116,8 @@ const GROUPS: SliderGroup[] = [
       slider("Q", "/abyss_ekf_node.Q", 0, 1, 0.001, 0.05),
       slider("R_depth", "/abyss_ekf_node.R_depth", 0.001, 5, 0.001, 0.1),
       slider("R_imu", "/abyss_ekf_node.R_imu", 0.001, 5, 0.001, 0.1),
+      slider("max_dt", "/abyss_ekf_node.max_dt", 0.02, 1, 0.01, 0.25),
+      slider("dt_warn_period", "/abyss_ekf_node.dt_warn_period", 0, 30, 0.5, 5),
     ],
   },
   {

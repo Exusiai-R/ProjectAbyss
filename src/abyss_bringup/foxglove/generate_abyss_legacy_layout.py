@@ -16,15 +16,21 @@ def split(direction, first, second, split_percentage=50):
 
 
 def plot(panel_id, paths, min_y="", max_y=""):
-    return {
-        "paths": [
-            {
-                "value": value,
+    def path_config(path):
+        if isinstance(path, dict):
+            return {
                 "enabled": True,
                 "timestampMethod": "receiveTime",
+                **path,
             }
-            for value in paths
-        ],
+        return {
+            "value": path,
+            "enabled": True,
+            "timestampMethod": "receiveTime",
+        }
+
+    return {
+        "paths": [path_config(path) for path in paths],
         "minYValue": min_y,
         "maxYValue": max_y,
         "showLegend": True,
@@ -47,6 +53,14 @@ def raw(topic_path):
         "showFullMessageForDiff": False,
         "defaultExpanded": False,
         "fontSize": 12,
+    }
+
+
+def series(value, label, color):
+    return {
+        "value": value,
+        "label": label,
+        "color": color,
     }
 
 
@@ -334,23 +348,23 @@ layout = {
         "Plot!thrusters": plot(
             "Thruster effort",
             [
-                "/abyss/control/thrust.effort[0]",
-                "/abyss/control/thrust.effort[1]",
-                "/abyss/control/thrust.effort[2]",
-                "/abyss/control/thrust.effort[3]",
-                "/abyss/control/thrust.effort[4]",
-                "/abyss/control/thrust.effort[5]",
+                series("/abyss/control/thrust.effort[0]", "l1", "#4e79a7"),
+                series("/abyss/control/thrust.effort[1]", "l2", "#59a14f"),
+                series("/abyss/control/thrust.effort[2]", "s1 / m3 right-front", "#f28e2b"),
+                series("/abyss/control/thrust.effort[3]", "s2 / m5 right-rear", "#e15759"),
+                series("/abyss/control/thrust.effort[4]", "s3 / m4 left-front", "#b07aa1"),
+                series("/abyss/control/thrust.effort[5]", "s4 / m6 left-rear", "#76b7b2"),
             ],
         ),
         "Plot!pwm": plot(
             "PWM",
             [
-                "/abyss/debug/pwm.data[0]",
-                "/abyss/debug/pwm.data[1]",
-                "/abyss/debug/pwm.data[2]",
-                "/abyss/debug/pwm.data[3]",
-                "/abyss/debug/pwm.data[4]",
-                "/abyss/debug/pwm.data[5]",
+                series("/abyss/debug/pwm.data[0]", "m1 l1", "#4e79a7"),
+                series("/abyss/debug/pwm.data[1]", "m2 l2", "#59a14f"),
+                series("/abyss/debug/pwm.data[2]", "m3 s1 right-front", "#f28e2b"),
+                series("/abyss/debug/pwm.data[3]", "m4 s3 left-front", "#b07aa1"),
+                series("/abyss/debug/pwm.data[4]", "m5 s2 right-rear", "#e15759"),
+                series("/abyss/debug/pwm.data[5]", "m6 s4 left-rear", "#76b7b2"),
             ],
             1000,
             2000,

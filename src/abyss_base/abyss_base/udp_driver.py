@@ -34,6 +34,16 @@ class UDPDriverNode(Node):
         self.create_subscription(JointState, '/abyss/control/thrust', self.thrust_cb, 10)
         self.create_subscription(UInt8, '/abyss/cmd/claw', self.claw_cb, 10)
 
+        # Hardware PWM channel order. Top view with x-forward/y-left:
+        # m3=s1 right-front, m4=s3 left-front, m5=s2 right-rear, m6=s4 left-rear.
+        self.motor_names = [
+            'thruster_l1',
+            'thruster_l2',
+            'thruster_s1',
+            'thruster_s3',
+            'thruster_s2',
+            'thruster_s4',
+        ]
         self.force_data = [0.0] * 6 
         self.extra_pwm = [0] * 3
         self.claw_state = 0x00
@@ -192,14 +202,6 @@ class UDPDriverNode(Node):
                 self.get_logger().error(f"UDP 接收异常: {e}")
 
     def thrust_cb(self, msg):
-        motor_names = [
-            'thruster_l1', 
-            'thruster_l2', 
-            'thruster_s1', 
-            'thruster_s2', 
-            'thruster_s3', 
-            'thruster_s4'  
-        ]
         if len(msg.effort) < len(msg.name):
             self.get_logger().warn(
                 f"JointState effort 数量不足: name={len(msg.name)}, effort={len(msg.effort)}，本帧已忽略。"
@@ -207,8 +209,8 @@ class UDPDriverNode(Node):
             return
 
         for i, name in enumerate(msg.name):
-            if name in motor_names:
-                idx = motor_names.index(name)
+            if name in self.motor_names:
+                idx = self.motor_names.index(name)
                 self.force_data[idx] = msg.effort[i]
 
     def claw_cb(self, msg):

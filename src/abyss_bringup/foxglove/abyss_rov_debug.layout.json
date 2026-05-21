@@ -548,34 +548,46 @@
     "Plot!thrusters": {
       "paths": [
         {
+          "enabled": true,
+          "timestampMethod": "receiveTime",
           "value": "/abyss/control/thrust.effort[0]",
-          "enabled": true,
-          "timestampMethod": "receiveTime"
+          "label": "l1",
+          "color": "#4e79a7"
         },
         {
+          "enabled": true,
+          "timestampMethod": "receiveTime",
           "value": "/abyss/control/thrust.effort[1]",
-          "enabled": true,
-          "timestampMethod": "receiveTime"
+          "label": "l2",
+          "color": "#59a14f"
         },
         {
+          "enabled": true,
+          "timestampMethod": "receiveTime",
           "value": "/abyss/control/thrust.effort[2]",
-          "enabled": true,
-          "timestampMethod": "receiveTime"
+          "label": "s1 / m3 right-front",
+          "color": "#f28e2b"
         },
         {
+          "enabled": true,
+          "timestampMethod": "receiveTime",
           "value": "/abyss/control/thrust.effort[3]",
-          "enabled": true,
-          "timestampMethod": "receiveTime"
+          "label": "s2 / m5 right-rear",
+          "color": "#e15759"
         },
         {
+          "enabled": true,
+          "timestampMethod": "receiveTime",
           "value": "/abyss/control/thrust.effort[4]",
-          "enabled": true,
-          "timestampMethod": "receiveTime"
+          "label": "s3 / m4 left-front",
+          "color": "#b07aa1"
         },
         {
-          "value": "/abyss/control/thrust.effort[5]",
           "enabled": true,
-          "timestampMethod": "receiveTime"
+          "timestampMethod": "receiveTime",
+          "value": "/abyss/control/thrust.effort[5]",
+          "label": "s4 / m6 left-rear",
+          "color": "#76b7b2"
         }
       ],
       "minYValue": "",
@@ -592,34 +604,46 @@
     "Plot!pwm": {
       "paths": [
         {
+          "enabled": true,
+          "timestampMethod": "receiveTime",
           "value": "/abyss/debug/pwm.data[0]",
-          "enabled": true,
-          "timestampMethod": "receiveTime"
+          "label": "m1 l1",
+          "color": "#4e79a7"
         },
         {
+          "enabled": true,
+          "timestampMethod": "receiveTime",
           "value": "/abyss/debug/pwm.data[1]",
-          "enabled": true,
-          "timestampMethod": "receiveTime"
+          "label": "m2 l2",
+          "color": "#59a14f"
         },
         {
+          "enabled": true,
+          "timestampMethod": "receiveTime",
           "value": "/abyss/debug/pwm.data[2]",
-          "enabled": true,
-          "timestampMethod": "receiveTime"
+          "label": "m3 s1 right-front",
+          "color": "#f28e2b"
         },
         {
+          "enabled": true,
+          "timestampMethod": "receiveTime",
           "value": "/abyss/debug/pwm.data[3]",
-          "enabled": true,
-          "timestampMethod": "receiveTime"
+          "label": "m4 s3 left-front",
+          "color": "#b07aa1"
         },
         {
+          "enabled": true,
+          "timestampMethod": "receiveTime",
           "value": "/abyss/debug/pwm.data[4]",
-          "enabled": true,
-          "timestampMethod": "receiveTime"
+          "label": "m5 s2 right-rear",
+          "color": "#e15759"
         },
         {
-          "value": "/abyss/debug/pwm.data[5]",
           "enabled": true,
-          "timestampMethod": "receiveTime"
+          "timestampMethod": "receiveTime",
+          "value": "/abyss/debug/pwm.data[5]",
+          "label": "m6 s4 left-rear",
+          "color": "#76b7b2"
         }
       ],
       "minYValue": 1000,

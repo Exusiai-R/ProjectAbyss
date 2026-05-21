@@ -1,5 +1,5 @@
 import numpy as np
-from math import sin, cos
+from math import copysign, sin, cos
 
 def motion_function(x, dt):
     """
@@ -21,11 +21,16 @@ def motion_function(x, dt):
     body_vel = np.array([[u], [v], [w]])
     world_vel = R_b2w @ body_vel
 
-    # 欧拉角速率角速度转换矩阵 (简化近似)
+    # 欧拉角速率角速度转换矩阵 (简化近似)。pitch 接近 +-90deg 时 tan/cos
+    # 会奇异，坏 IMU 姿态会把状态瞬间打飞，因此这里做最小分母保护。
+    cos_theta = cos(theta)
+    if abs(cos_theta) < 1e-3:
+        cos_theta = copysign(1e-3, cos_theta if cos_theta != 0.0 else 1.0)
+    tan_theta = sin(theta) / cos_theta
     T_rpy = np.array([
-        [1, sin(phi)*np.tan(theta), cos(phi)*np.tan(theta)],
+        [1, sin(phi)*tan_theta,     cos(phi)*tan_theta],
         [0, cos(phi),               -sin(phi)],
-        [0, sin(phi)/cos(theta),    cos(phi)/cos(theta)]
+        [0, sin(phi)/cos_theta,     cos(phi)/cos_theta]
     ])
     
     body_rates = np.array([[p], [q], [r]])

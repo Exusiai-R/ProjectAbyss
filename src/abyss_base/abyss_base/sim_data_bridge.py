@@ -25,12 +25,15 @@ class SimDataBridgeNode(Node):
         self.create_subscription(Odometry, '/abyss/depth/data_raw', self.depth_cb, 10)
         self.create_subscription(JointState, '/abyss/control/thrust', self.thrust_cb, 10)
 
+        # Match the real lower-controller PWM channel order. Top view with
+        # x-forward/y-left: m3=s1 right-front, m4=s3 left-front,
+        # m5=s2 right-rear, m6=s4 left-rear.
         self.motor_names = [
             'thruster_l1',
             'thruster_l2',
             'thruster_s1',
-            'thruster_s2',
             'thruster_s3',
+            'thruster_s2',
             'thruster_s4',
         ]
         self.force_data = [0.0] * len(self.motor_names)

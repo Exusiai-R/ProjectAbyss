@@ -16,9 +16,16 @@
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry><mesh filename="package://abyss_description/meshes/base_link.STL" /></geometry>
     </collision>
-  </link>
+	  </link>
 
-  <link name="s1_link">
+  <link name="imu_link" />
+  <joint name="imu_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="imu_link" />
+  </joint>
+	
+	  <link name="s1_link">
     <inertial>
       <origin xyz="-1.9946E-07 -1.0833E-07 -0.014672" rpy="0 0 0" />
       <mass value="0.05" />
@@ -32,7 +39,7 @@
   </link>
   <joint name="thruster_s1" type="continuous">
     <origin xyz="0.1096 -0.1496 -0.006" rpy="3.14159265358979 0 1.5707963267949" />
-    <parent link="base_link" /><child link="s1_link" /><axis xyz="0 0 -1" />
+    <parent link="base_link" /><child link="s1_link" /><axis xyz="0 0 1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
 
@@ -50,7 +57,7 @@
   </link>
   <joint name="thruster_s2" type="continuous">
     <origin xyz="-0.1054 -0.1496 -0.0062" rpy="3.14159265358979 0 1.5707963267949" />
-    <parent link="base_link" /><child link="s2_link" /><axis xyz="0 0 -1" />
+    <parent link="base_link" /><child link="s2_link" /><axis xyz="0 0 1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
 
@@ -68,7 +75,7 @@
   </link>
   <joint name="thruster_s3" type="continuous">
     <origin xyz="0.1098986 0.1496 -0.006" rpy="3.14159265358979 0 1.5707963267949" />
-    <parent link="base_link" /><child link="s3_link" /><axis xyz="0 0 -1" />
+    <parent link="base_link" /><child link="s3_link" /><axis xyz="0 0 1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
 
@@ -86,7 +93,7 @@
   </link>
   <joint name="thruster_s4" type="continuous">
     <origin xyz="-0.1051014 0.1496 -0.0062" rpy="3.14159265358979 0 1.5707963267949" />
-    <parent link="base_link" /><child link="s4_link" /><axis xyz="0 0 -1" />
+    <parent link="base_link" /><child link="s4_link" /><axis xyz="0 0 1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
 
@@ -126,8 +133,8 @@
     <dynamics damping="0.02" friction="0.02" />
   </joint>
 
-  <gazebo reference="base_link">
-    <sensor name="imu_sensor" type="imu">
+	  <gazebo reference="imu_link">
+	    <sensor name="imu_sensor" type="imu">
       <always_on>true</always_on>
       <update_rate>100.0</update_rate> <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
         <ros>
