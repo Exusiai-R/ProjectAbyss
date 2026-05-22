@@ -4,7 +4,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
@@ -15,6 +15,10 @@ def generate_launch_description():
     sim = LaunchConfiguration('sim')
     foxglove = LaunchConfiguration('foxglove')
     use_sim_time = ParameterValue(sim, value_type=bool)
+    ekf_publish_tf = ParameterValue(
+        PythonExpression(["'", sim, "'.lower() != 'true'"]),
+        value_type=bool,
+    )
 
     with open(urdf_file, 'r') as infp:
         robot_description_raw = infp.read()
@@ -61,15 +65,32 @@ def generate_launch_description():
         ),
 
         # =====================================================================
-        # 2. 感知与硬件通信层 (实机部署)
+        # 2. 感知与硬件/仿真 IO 边界
         # =====================================================================
-        # UDP 驱动节点 (负责与下位机进行双向二进制数据吞吐)
         Node(
             package='abyss_base',
-            executable='udp_driver',
-            name='abyss_udp_driver',
+            executable='abyss_io_node',
+            name='abyss_io_node',
             output='screen',
+            parameters=[
+                {'mode': 'real'},
+                {'use_sim_time': use_sim_time},
+            ],
             condition=UnlessCondition(sim),
+        ),
+        Node(
+            package='abyss_base',
+            executable='abyss_io_node',
+            name='abyss_io_node',
+            output='screen',
+            parameters=[
+                {'mode': 'sim'},
+                {'use_sim_time': use_sim_time},
+                {'publish_ground_truth_tf': True},
+                {'ground_truth_parent_frame': 'odom'},
+                {'ground_truth_child_frame': 'base_link'},
+            ],
+            condition=IfCondition(sim),
         ),
 
         # Madgwick IMU 姿态融合：使用 UDP 原始加速度/角速度 + 磁力计，输出带 orientation 的 IMU
@@ -85,9 +106,9 @@ def generate_launch_description():
                 'fixed_frame': 'odom',
             }],
             remappings=[
-                ('imu/data_raw', '/abyss/sensor/imu_raw'),
-                ('imu/mag', '/abyss/sensor/mag'),
-                ('imu/data', '/abyss/sensor/imu'),
+                ('imu/data_raw', '/abyss/sensors/imu_raw'),
+                ('imu/mag', '/abyss/sensors/mag'),
+                ('imu/data', '/abyss/sensors/imu'),
             ],
             condition=UnlessCondition(sim),
         ),
@@ -101,16 +122,10 @@ def generate_launch_description():
             executable='ekf_node',
             name='abyss_ekf_node',
             output='screen',
-            parameters=[{'use_sim_time': use_sim_time}],
-        ),
-
-        # IMU 调试派生量：Euler 角和磁力计模长，供 Foxglove 直接绘图
-        Node(
-            package='abyss_filter',
-            executable='imu_debug_node',
-            name='abyss_imu_debug_node',
-            output='screen',
-            parameters=[{'use_sim_time': use_sim_time}],
+            parameters=[
+                {'use_sim_time': use_sim_time},
+                {'publish_tf': ekf_publish_tf},
+            ],
         ),
 
         # =====================================================================
@@ -166,9 +181,9 @@ def generate_launch_description():
             ],
             remappings=[
                 # 将输入端映射为规范化的全局控制话题
-                ('/wrench', '/abyss/control/wrench'),
+                ('/wrench', '/abyss/actuation/wrench'),
                 # 将解算出的各个电机出力推送到规范化的执行频道
-                ('/cmd_thrust', '/abyss/control/thrust'),
+                ('/cmd_thrust', '/abyss/actuation/thrust'),
             ]
         )
     ])

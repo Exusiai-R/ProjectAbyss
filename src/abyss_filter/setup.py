@@ -25,7 +25,6 @@ setup(
     entry_points={
         'console_scripts': [
             'ekf_node = abyss_filter.ekf_node:main',
-            'imu_debug_node = abyss_filter.imu_debug_node:main',
         ],
     },
 )

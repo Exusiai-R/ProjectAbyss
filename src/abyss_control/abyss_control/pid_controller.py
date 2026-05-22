@@ -52,14 +52,14 @@ class HybridROVController(Node):
         # --- 3. ROS 2 通信总线 ---
         # --- 3. ROS 2 通信总线 ---
         # 订阅 EKF 滤波后的完整状态
-        self.create_subscription(Odometry, '/abyss/state/odom', self.odom_cb, 10)
+        self.create_subscription(Odometry, '/abyss/estimate/odom', self.odom_cb, 10)
         # 订阅外部遥控器/UI发来的目标深度/姿态
         self.create_subscription(PoseStamped, '/abyss/cmd/pose', self.setpoint_cb, 10)
         # 订阅外部遥控器/UI发来的目标速度
         self.create_subscription(Twist, '/abyss/cmd/vel', self.cmd_vel_cb, 10)
         
         # 发布给推力分配器的六自由度合力
-        self.wrench_pub = self.create_publisher(Wrench, '/abyss/control/wrench', 10)
+        self.wrench_pub = self.create_publisher(Wrench, '/abyss/actuation/wrench', 10)
         
         self.dt = 0.02 
         self.create_timer(self.dt, self.control_loop)

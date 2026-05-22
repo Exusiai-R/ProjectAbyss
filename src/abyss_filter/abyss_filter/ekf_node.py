@@ -63,11 +63,13 @@ class AUVStateEstimatorNode(Node):
         self.declare_parameter('R_imu', 0.1)
         self.declare_parameter('max_dt', 0.25)
         self.declare_parameter('dt_warn_period', 5.0)
+        self.declare_parameter('publish_tf', True)
         self.q_process = float(self.get_parameter('Q').value)
         self.r_depth = float(self.get_parameter('R_depth').value)
         self.r_imu = float(self.get_parameter('R_imu').value)
         self.max_dt = float(self.get_parameter('max_dt').value)
         self.dt_warn_period = float(self.get_parameter('dt_warn_period').value)
+        self.publish_tf = bool(self.get_parameter('publish_tf').value)
         self.update_noise_matrices()
         self.add_on_set_parameters_callback(self.on_param_update)
         
@@ -79,10 +81,10 @@ class AUVStateEstimatorNode(Node):
         self.max_abs_rate = 20.0
         self.max_abs_position_xy = 200.0
 
-        self.create_subscription(Imu, '/abyss/sensor/imu', self.imu_callback, 10)
-        self.create_subscription(Odometry, '/abyss/sensor/depth', self.depth_callback, 10)
+        self.create_subscription(Imu, '/abyss/sensors/imu', self.imu_callback, 10)
+        self.create_subscription(Odometry, '/abyss/sensors/depth', self.depth_callback, 10)
         
-        self.odom_pub = self.create_publisher(Odometry, '/abyss/state/odom', 10)
+        self.odom_pub = self.create_publisher(Odometry, '/abyss/estimate/odom', 10)
         self.tf_broadcaster = TransformBroadcaster(self)
 
     def update_noise_matrices(self):
@@ -98,8 +100,13 @@ class AUVStateEstimatorNode(Node):
             'max_dt': self.max_dt,
             'dt_warn_period': self.dt_warn_period,
         }
+        next_publish_tf = self.publish_tf
 
         for param in params:
+            if param.name == 'publish_tf':
+                next_publish_tf = bool(param.value)
+                continue
+
             if param.name not in next_values:
                 continue
 
@@ -148,6 +155,7 @@ class AUVStateEstimatorNode(Node):
         self.r_imu = next_values['R_imu']
         self.max_dt = next_values['max_dt']
         self.dt_warn_period = next_values['dt_warn_period']
+        self.publish_tf = next_publish_tf
         self.update_noise_matrices()
         return SetParametersResult(successful=True)
 
@@ -297,7 +305,8 @@ class AUVStateEstimatorNode(Node):
         
         # 注意: 工业级还应该填充 odom.pose.covariance，此处略去
         self.odom_pub.publish(odom)
-        self.publish_odom_tf(odom)
+        if self.publish_tf:
+            self.publish_odom_tf(odom)
 
     def publish_odom_tf(self, odom):
         transform = TransformStamped()

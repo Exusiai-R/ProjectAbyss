@@ -72,7 +72,7 @@ function pidSliders(): SliderSpec[] {
 function magScaleSlider(): SliderSpec {
   return slider(
     "magnetic_field_scale",
-    "/abyss_udp_driver.magnetic_field_scale",
+    "/abyss_io_node.magnetic_field_scale",
     -9,
     0,
     0.05,
@@ -148,20 +148,16 @@ const GROUPS: SliderGroup[] = [
     ],
   },
   {
-    title: "UDP / Mag / PWM",
-    description: "Real hardware UDP driver conversion and magnetometer scale.",
-    sliders: [magScaleSlider(), ...pwmSliders("abyss_udp_driver")],
-  },
-  {
-    title: "Sim PWM / Status",
-    description: "Offline simulation bridge PWM conversion and deterministic status fields.",
+    title: "IO / Mag / PWM / Sim",
+    description: "Unified hardware/simulation IO conversion, magnetometer scale, and simulated status fields.",
     sliders: [
-      slider("sim_temperature", "/abyss_sim_data_bridge.sim_temperature", -10, 60, 0.1, 25),
-      slider("sim_status", "/abyss_sim_data_bridge.sim_status", 0, 255, 1, 0, { integer: true }),
-      slider("sim_magnetic_field_x", "/abyss_sim_data_bridge.sim_magnetic_field_x", -1, 1, 0.001, 0),
-      slider("sim_magnetic_field_y", "/abyss_sim_data_bridge.sim_magnetic_field_y", -1, 1, 0.001, 0),
-      slider("sim_magnetic_field_z", "/abyss_sim_data_bridge.sim_magnetic_field_z", -1, 1, 0.001, 0),
-      ...pwmSliders("abyss_sim_data_bridge"),
+      magScaleSlider(),
+      slider("sim_temperature", "/abyss_io_node.sim_temperature", -10, 60, 0.1, 25),
+      slider("sim_status", "/abyss_io_node.sim_status", 0, 255, 1, 0, { integer: true }),
+      slider("sim_magnetic_field_x", "/abyss_io_node.sim_magnetic_field_x", -1, 1, 0.001, 0),
+      slider("sim_magnetic_field_y", "/abyss_io_node.sim_magnetic_field_y", -1, 1, 0.001, 0),
+      slider("sim_magnetic_field_z", "/abyss_io_node.sim_magnetic_field_z", -1, 1, 0.001, 0),
+      ...pwmSliders("abyss_io_node"),
     ],
   },
 ];

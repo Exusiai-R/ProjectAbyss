@@ -38,8 +38,8 @@
     </visual>
   </link>
   <joint name="thruster_s1" type="continuous">
-    <origin xyz="0.1096 -0.1496 -0.006" rpy="3.14159265358979 0 1.5707963267949" />
-    <parent link="base_link" /><child link="s1_link" /><axis xyz="0 0 1" />
+    <origin xyz="0.1096 -0.1496 0.016" rpy="3.14159265358979 0 1.5707963267949" />
+    <parent link="base_link" /><child link="s1_link" /><axis xyz="0 0 -1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
 
@@ -56,8 +56,8 @@
     </visual>
   </link>
   <joint name="thruster_s2" type="continuous">
-    <origin xyz="-0.1054 -0.1496 -0.0062" rpy="3.14159265358979 0 1.5707963267949" />
-    <parent link="base_link" /><child link="s2_link" /><axis xyz="0 0 1" />
+    <origin xyz="-0.1054 -0.1496 0.0158" rpy="3.14159265358979 0 1.5707963267949" />
+    <parent link="base_link" /><child link="s2_link" /><axis xyz="0 0 -1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
 
@@ -74,8 +74,8 @@
     </visual>
   </link>
   <joint name="thruster_s3" type="continuous">
-    <origin xyz="0.1098986 0.1496 -0.006" rpy="3.14159265358979 0 1.5707963267949" />
-    <parent link="base_link" /><child link="s3_link" /><axis xyz="0 0 1" />
+    <origin xyz="0.1098986 0.1496 0.016" rpy="3.14159265358979 0 1.5707963267949" />
+    <parent link="base_link" /><child link="s3_link" /><axis xyz="0 0 -1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
 
@@ -92,8 +92,8 @@
     </visual>
   </link>
   <joint name="thruster_s4" type="continuous">
-    <origin xyz="-0.1051014 0.1496 -0.0062" rpy="3.14159265358979 0 1.5707963267949" />
-    <parent link="base_link" /><child link="s4_link" /><axis xyz="0 0 1" />
+    <origin xyz="-0.1051014 0.1496 0.0158" rpy="3.14159265358979 0 1.5707963267949" />
+    <parent link="base_link" /><child link="s4_link" /><axis xyz="0 0 -1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
 
@@ -138,8 +138,8 @@
       <always_on>true</always_on>
       <update_rate>100.0</update_rate> <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
         <ros>
-          <namespace>/abyss</namespace>
-          <remapping>~/out:=imu/data_raw</remapping>
+          <namespace>/abyss/sim</namespace>
+          <remapping>~/out:=raw/imu</remapping>
         </ros>
         <initial_orientation_as_reference>false</initial_orientation_as_reference>
       </plugin>
@@ -161,8 +161,8 @@
   <gazebo>
     <plugin name="depth_sensor_plugin" filename="libgazebo_ros_p3d.so">
       <ros>
-        <namespace>/abyss</namespace>
-        <remapping>odom:=depth/data_raw</remapping>
+        <namespace>/abyss/sim</namespace>
+        <remapping>odom:=raw/depth</remapping>
       </ros>
       <body_name>base_link</body_name>
       <frame_name>world</frame_name>
@@ -206,45 +206,45 @@
 
   <gazebo>
     <plugin name="gazebo_ros_force_s1" filename="libgazebo_ros_force.so">
-      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_s1</remapping></ros>
+      <ros><namespace>/abyss/sim/actuation</namespace><remapping>gazebo_ros_force:=cmd_thruster_s1</remapping></ros>
       <link_name>s1_link</link_name><force_frame>link</force_frame>
     </plugin>
   </gazebo>
   <gazebo>
     <plugin name="gazebo_ros_force_s2" filename="libgazebo_ros_force.so">
-      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_s2</remapping></ros>
+      <ros><namespace>/abyss/sim/actuation</namespace><remapping>gazebo_ros_force:=cmd_thruster_s2</remapping></ros>
       <link_name>s2_link</link_name><force_frame>link</force_frame>
     </plugin>
   </gazebo>
   <gazebo>
     <plugin name="gazebo_ros_force_s3" filename="libgazebo_ros_force.so">
-      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_s3</remapping></ros>
+      <ros><namespace>/abyss/sim/actuation</namespace><remapping>gazebo_ros_force:=cmd_thruster_s3</remapping></ros>
       <link_name>s3_link</link_name><force_frame>link</force_frame>
     </plugin>
   </gazebo>
   <gazebo>
     <plugin name="gazebo_ros_force_s4" filename="libgazebo_ros_force.so">
-      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_s4</remapping></ros>
+      <ros><namespace>/abyss/sim/actuation</namespace><remapping>gazebo_ros_force:=cmd_thruster_s4</remapping></ros>
       <link_name>s4_link</link_name><force_frame>link</force_frame>
     </plugin>
   </gazebo>
   <gazebo>
     <plugin name="gazebo_ros_force_l1" filename="libgazebo_ros_force.so">
-      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_l1</remapping></ros>
+      <ros><namespace>/abyss/sim/actuation</namespace><remapping>gazebo_ros_force:=cmd_thruster_l1</remapping></ros>
       <link_name>l1_link</link_name><force_frame>link</force_frame>
     </plugin>
   </gazebo>
   <gazebo>
     <plugin name="gazebo_ros_force_l2" filename="libgazebo_ros_force.so">
-      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_l2</remapping></ros>
+      <ros><namespace>/abyss/sim/actuation</namespace><remapping>gazebo_ros_force:=cmd_thruster_l2</remapping></ros>
       <link_name>l2_link</link_name><force_frame>link</force_frame>
     </plugin>
   </gazebo>
   <gazebo>
   <plugin name="gazebo_ros_p3d" filename="libgazebo_ros_p3d.so">
     <ros>
-      <namespace>/abyss/truth</namespace>
-      <remapping>odom:=ground_truth</remapping>
+      <namespace>/abyss/sim/ground_truth</namespace>
+      <remapping>odom:=odom</remapping>
     </ros>
     <body_name>base_link</body_name>
     <frame_name>world</frame_name>

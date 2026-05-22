@@ -50,26 +50,8 @@ def generate_launch_description():
         ]
     )
 
-    gz_translator = Node(
-        package='abyss_base',
-        executable='gz_translator',
-        name='gz_force_translator',
-        output='screen',
-        parameters=[{'use_sim_time': True}]
-    )
-
-    sim_data_bridge = Node(
-        package='abyss_base',
-        executable='sim_data_bridge',
-        name='abyss_sim_data_bridge',
-        output='screen',
-        parameters=[{'use_sim_time': True}]
-    )
-
     return LaunchDescription(env_actions + [
         start_gzserver,
         robot_state_publisher,
         spawn_entity,
-        gz_translator,
-        sim_data_bridge
     ])
