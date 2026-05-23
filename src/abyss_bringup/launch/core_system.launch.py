@@ -160,8 +160,8 @@ def generate_launch_description():
                 {'tam.thruster_prefix': 'thruster_'}, 
                 {'publish_gz_command': False}, # 关闭 Gazebo 独立发布
                 {'publish_joint_state': True}, # 实机控制开启 JointState
-                {'tam.min_thrust': -1.5},       # 严格绑定打窝船反转物理上限 (牛顿)
-                {'tam.max_thrust': 2.45},      # 严格绑定打窝船正转物理上限 (牛顿)
+                {'tam.min_thrust': -10},       # 严格绑定打窝船反转物理上限 (牛顿)
+                {'tam.max_thrust': 10},      # 严格绑定打窝船正转物理上限 (牛顿)
                 {'use_sim_time': use_sim_time},
             ],
             remappings=[

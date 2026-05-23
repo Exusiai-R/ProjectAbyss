@@ -71,8 +71,8 @@ class UDPDriverNode(Node):
             'dc_pwm_deadband': 30.0,
             'dc_k_forward': 236.0,
             'dc_k_backward': 302.0,
-            'dc_min_force': -1.5,
-            'dc_max_force': 2.45,
+            'dc_min_force': -10,
+            'dc_max_force': 10,
         }
 
         for name, value in defaults.items():
@@ -231,23 +231,22 @@ class UDPDriverNode(Node):
         
         return int(max(min(pwm, self.pwm_max), self.pwm_min))
         
-    def dc_force_to_pwm(self, force):
-        """【垂直打窝船有刷电机】非对称、非线性(开方)推力预测模型"""
-        if abs(force) < self.dc_force_deadzone:
-            return int(self.pwm_neutral)
-        
-        # 1. 物理限幅：算法要的力再大，物理上也只能输出 2.45N 和 -1.5N
-        force = max(min(force, self.dc_max_force), self.dc_min_force)
-        
-        # 2. 核心数学预测公式 (正反转分开预测)
-        if force > 0:
-            # 正向：推力上限大，K 系数较小
-            pwm = self.pwm_neutral + self.dc_pwm_deadband + self.dc_k_forward * math.sqrt(force)
-        else:
-            # 反向：被挡水导致效率低，需要更大的 K 系数才能逼出推力
-            pwm = self.pwm_neutral - self.dc_pwm_deadband - self.dc_k_backward * math.sqrt(abs(force))
+    def bldc_vertical_force_to_pwm(self, force):
+        """【新增】垂直无刷推进器：1kg(9.8N)级非线性推力预测模型"""
+        if abs(force) < 0.05: # 极小力停转，防止电机啸叫
+            return 1500
             
-        return int(max(min(pwm, self.pwm_max), self.pwm_min))
+        deadband = 20  # 专业无刷水下电调死区通常较小 (1480~1520)
+        k_coef = 127.8 # 针对 9.8N 满载推力精确推导的 K 系数
+        
+        # 物理截断：单向极限为 1kg 推力 (9.8 牛顿)
+        force = max(min(force, 9.8), -9.8)
+        
+        sign = 1.0 if force > 0 else -1.0
+        # 核心公式：PWM = 中位 + 符号*死区 + 符号*K*sqrt(|力|)
+        pwm = 1500 + (sign * deadband) + (sign * k_coef * math.sqrt(abs(force)))
+        
+        return int(max(min(pwm, 1900), 1100))
 
     def transmit_loop(self):
         if self.rov_address is None:
@@ -255,10 +254,10 @@ class UDPDriverNode(Node):
 
         pwm_m1 = self.bldc_force_to_pwm(self.force_data[0])
         pwm_m2 = self.bldc_force_to_pwm(self.force_data[1])
-        pwm_m3 = self.dc_force_to_pwm(self.force_data[2])
-        pwm_m4 = self.dc_force_to_pwm(self.force_data[3])
-        pwm_m5 = self.dc_force_to_pwm(self.force_data[4])
-        pwm_m6 = self.dc_force_to_pwm(self.force_data[5])
+        pwm_m3 = self.bldc_vertical_force_to_pwm(self.force_data[2])
+        pwm_m4 = self.bldc_vertical_force_to_pwm(self.force_data[3])
+        pwm_m5 = self.bldc_vertical_force_to_pwm(self.force_data[4])
+        pwm_m6 = self.bldc_vertical_force_to_pwm(self.force_data[5])
 
         # 【新增】将计算出的 6 路 PWM 打包发布到 ROS 网络
         pwm_out_msg = Int16MultiArray()
