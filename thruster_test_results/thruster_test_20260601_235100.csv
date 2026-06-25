@@ -1,0 +1,9 @@
+timestamp,motor_index,motor_name,role,pwm,equivalent_force,duration,expected_direction,observed_direction,note
+2026-06-01T23:51:13,1,thruster_l1,horizontal,1700,,5.0,+X,unknown,
+2026-06-01T23:51:21,1,thruster_l1,horizontal,1300,,5.0,-X,unknown,
+2026-06-01T23:51:28,2,thruster_l2,horizontal,1700,,5.0,+X,unknown,
+2026-06-01T23:51:34,2,thruster_l2,horizontal,1300,,5.0,-X,unknown,
+2026-06-01T23:51:45,3,thruster_s1,vertical,1700,,5.0,+Z,unknown,
+2026-06-01T23:51:55,3,thruster_s1,vertical,1300,,5.0,-Z,unknown,
+2026-06-01T23:52:09,4,thruster_s3,vertical,1700,,5.0,+Z,unknown,
+2026-06-01T23:52:27,4,thruster_s3,vertical,1300,,5.0,-Z,unknown,

@@ -8,8 +8,8 @@ def generate_launch_description():
     pkg_name = 'abyss_description'
     pkg_share = get_package_share_directory(pkg_name)
     
-    world_path = os.path.join(pkg_share, 'worlds', 'abyss.world')
-    urdf_path = os.path.join(pkg_share, 'urdf', 'ROS_o1.urdf') # 确认文件名是 ROS_o3
+    world_path = os.path.join(pkg_share, 'worlds', 'abyss.world')  # 仿真世界文件路径，需要换水池/环境时改这里
+    urdf_path = os.path.join(pkg_share, 'urdf', 'ROS_o1.urdf')     # Gazebo 专用 URDF，保持与 foxglove URDF 分离
 
     with open(urdf_path, 'r') as infp:
         robot_desc = infp.read().replace(f'package://{pkg_name}', f'file://{pkg_share}')
@@ -33,7 +33,10 @@ def generate_launch_description():
         package='robot_state_publisher',
         executable='robot_state_publisher',
         output='screen',
-        parameters=[{'robot_description': robot_desc, 'use_sim_time': True}]
+        parameters=[{
+            'robot_description': robot_desc,  # Gazebo 使用的机器人描述
+            'use_sim_time': True,             # 仿真链路必须使用 Gazebo 时钟
+        }]
     )
 
     # 3. 【核心修复】给生成实体节点加 5 秒延时
@@ -55,7 +58,7 @@ def generate_launch_description():
         executable='gz_translator',
         name='gz_force_translator',
         output='screen',
-        parameters=[{'use_sim_time': True}]
+        parameters=[{'use_sim_time': True}]  # 仿真推力翻译器使用 Gazebo 时钟
     )
 
     sim_data_bridge = Node(
@@ -63,7 +66,7 @@ def generate_launch_description():
         executable='sim_data_bridge',
         name='abyss_sim_data_bridge',
         output='screen',
-        parameters=[{'use_sim_time': True}]
+        parameters=[{'use_sim_time': True}]  # 仿真数据桥使用 Gazebo 时钟
     )
 
     return LaunchDescription(env_actions + [

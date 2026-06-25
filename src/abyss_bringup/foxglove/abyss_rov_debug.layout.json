@@ -35,7 +35,7 @@
         "second": {
           "direction": "row",
           "first": "Plot!imu_rpy",
-          "second": "Plot!ekf_rpy",
+          "second": "Plot!state_rpy",
           "splitPercentage": 50
         },
         "splitPercentage": 50
@@ -89,8 +89,8 @@
               "first": "RawMessages!raw_mag",
               "second": {
                 "direction": "row",
-                "first": "RawMessages!raw_imu_rpy",
-                "second": "RawMessages!raw_ekf_rpy",
+                "first": "RawMessages!raw_rpy",
+                "second": "RawMessages!raw_state",
                 "splitPercentage": 50
               },
               "splitPercentage": 38
@@ -108,7 +108,7 @@
   "savedProps": {
     "Markdown!scene_note": {
       "renderMode": "static",
-      "markdown": "# Abyss ROV debug\n\nThis import-safe layout only embeds panel types already verified in\nyour Foxglove build: `Markdown`, `Parameters`, `RawMessages`,\n`Plot`, and `Publish`.\n\nIMU debug topics:\n\n- `/abyss/debug/imu_rpy_deg`: filtered IMU roll/pitch/yaw in degrees\n- `/abyss/debug/ekf_rpy_deg`: EKF roll/pitch/yaw in degrees\n- `/abyss/debug/mag_norm`: magnetic field norm\n\nParameter sliders:\n\n1. Build/install `foxglove/extensions/abyss_parameter_tuner`\n2. Add panel -> `Abyss Parameter Tuner`\n3. Keep this `Parameters` panel open to confirm ROS writes\n\n3D panel is still manual because imported legacy JSON 3D panel\ntype names are rejected by recent Foxglove builds:\n\n1. Add panel -> 3D\n2. Fixed frame: `odom`\n3. Display/follow frame: `base_link`\n4. Enable `/tf`, `/tf_static`, and `/abyss/state/odom` if shown\n\nThen save the layout inside Foxglove."
+      "markdown": "# Abyss ROV debug\n\nThis import-safe layout only embeds panel types already verified in\nyour Foxglove build: `Markdown`, `Parameters`, `RawMessages`,\n`Plot`, and `Publish`.\n\nIMU debug topics:\n\n- `/abyss/debug/rpy_deg`: state roll/pitch/yaw in degrees\n- `/abyss/debug/mag_norm`: magnetic field norm\n\nParameter sliders:\n\n1. Build/install `foxglove/extensions/abyss_parameter_tuner`\n2. Add panel -> `Abyss Parameter Tuner`\n3. Keep this `Parameters` panel open to confirm ROS writes\n\n3D panel is still manual because imported legacy JSON 3D panel\ntype names are rejected by recent Foxglove builds:\n\n1. Add panel -> 3D\n2. Fixed frame: `odom`\n3. Display/follow frame: `base_link`\n4. Enable `/tf`, `/tf_static`, and `/abyss/state/odom` if shown\n\nThen save the layout inside Foxglove."
     },
     "Parameters!live_parameters": {},
     "RawMessages!raw_state": {
@@ -147,17 +147,8 @@
       "defaultExpanded": false,
       "fontSize": 12
     },
-    "RawMessages!raw_imu_rpy": {
-      "topicPath": "/abyss/debug/imu_rpy_deg",
-      "diffTopicPath": "",
-      "diffMethod": "custom",
-      "diffEnabled": false,
-      "showFullMessageForDiff": false,
-      "defaultExpanded": false,
-      "fontSize": 12
-    },
-    "RawMessages!raw_ekf_rpy": {
-      "topicPath": "/abyss/debug/ekf_rpy_deg",
+    "RawMessages!raw_rpy": {
+      "topicPath": "/abyss/debug/rpy_deg",
       "diffTopicPath": "",
       "diffMethod": "custom",
       "diffEnabled": false,
@@ -169,6 +160,11 @@
       "paths": [
         {
           "value": "/abyss/sensor/depth.pose.pose.position.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/abyss/state/depth_predicted.pose.pose.position.z",
           "enabled": true,
           "timestampMethod": "receiveTime"
         },
@@ -251,17 +247,17 @@
     "Plot!imu_rpy": {
       "paths": [
         {
-          "value": "/abyss/debug/imu_rpy_deg.vector.x",
+          "value": "/abyss/debug/rpy_deg.vector.x",
           "enabled": true,
           "timestampMethod": "receiveTime"
         },
         {
-          "value": "/abyss/debug/imu_rpy_deg.vector.y",
+          "value": "/abyss/debug/rpy_deg.vector.y",
           "enabled": true,
           "timestampMethod": "receiveTime"
         },
         {
-          "value": "/abyss/debug/imu_rpy_deg.vector.z",
+          "value": "/abyss/debug/rpy_deg.vector.z",
           "enabled": true,
           "timestampMethod": "receiveTime"
         }
@@ -275,22 +271,22 @@
       "legendDisplay": "top",
       "showPlotValuesInLegend": true,
       "sidebarDimension": 240,
-      "panelTitle": "Filtered IMU RPY deg"
+      "panelTitle": "State RPY deg"
     },
-    "Plot!ekf_rpy": {
+    "Plot!state_rpy": {
       "paths": [
         {
-          "value": "/abyss/debug/ekf_rpy_deg.vector.x",
+          "value": "/abyss/debug/rpy_deg.vector.x",
           "enabled": true,
           "timestampMethod": "receiveTime"
         },
         {
-          "value": "/abyss/debug/ekf_rpy_deg.vector.y",
+          "value": "/abyss/debug/rpy_deg.vector.y",
           "enabled": true,
           "timestampMethod": "receiveTime"
         },
         {
-          "value": "/abyss/debug/ekf_rpy_deg.vector.z",
+          "value": "/abyss/debug/rpy_deg.vector.z",
           "enabled": true,
           "timestampMethod": "receiveTime"
         }
@@ -304,7 +300,7 @@
       "legendDisplay": "top",
       "showPlotValuesInLegend": true,
       "sidebarDimension": 240,
-      "panelTitle": "EKF RPY deg"
+      "panelTitle": "State RPY deg"
     },
     "Plot!imu_raw_accel": {
       "paths": [

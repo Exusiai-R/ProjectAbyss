@@ -51,10 +51,19 @@
                             "lineSize": 1.5
                           },
                           {
+                            "value": "/abyss/state/depth_predicted.pose.pose.position.z",
+                            "enabled": true,
+                            "color": "#59a14f",
+                            "label": "predicted depth",
+                            "timestampMethod": "receiveTime",
+                            "showLine": true,
+                            "lineSize": 1.5
+                          },
+                          {
                             "value": "/abyss/state/odom.pose.pose.position.z",
                             "enabled": true,
                             "color": "#f28e2b",
-                            "label": "ekf z",
+                            "label": "state z",
                             "timestampMethod": "receiveTime",
                             "showLine": true,
                             "lineSize": 1.5
@@ -71,7 +80,7 @@
                         "yAxisLabel": "m",
                         "followingViewWidth": 30.0
                       },
-                      "title": "Depth: sensor vs EKF",
+                      "title": "Depth: sensor vs state",
                       "version": 1
                     }
                   },
@@ -83,54 +92,45 @@
                       "config": {
                         "paths": [
                           {
-                            "value": "/abyss/state/odom.pose.pose.orientation.x",
+                            "value": "/abyss/debug/rpy_deg.vector.x",
                             "enabled": true,
                             "color": "#59a14f",
-                            "label": "x",
+                            "label": "roll",
                             "timestampMethod": "receiveTime",
                             "showLine": true,
                             "lineSize": 1.5
                           },
                           {
-                            "value": "/abyss/state/odom.pose.pose.orientation.y",
+                            "value": "/abyss/debug/rpy_deg.vector.y",
                             "enabled": true,
                             "color": "#edc948",
-                            "label": "y",
+                            "label": "pitch",
                             "timestampMethod": "receiveTime",
                             "showLine": true,
                             "lineSize": 1.5
                           },
                           {
-                            "value": "/abyss/state/odom.pose.pose.orientation.z",
+                            "value": "/abyss/debug/rpy_deg.vector.z",
                             "enabled": true,
                             "color": "#b07aa1",
-                            "label": "z",
-                            "timestampMethod": "receiveTime",
-                            "showLine": true,
-                            "lineSize": 1.5
-                          },
-                          {
-                            "value": "/abyss/state/odom.pose.pose.orientation.w",
-                            "enabled": true,
-                            "color": "#4e79a7",
-                            "label": "w",
+                            "label": "yaw",
                             "timestampMethod": "receiveTime",
                             "showLine": true,
                             "lineSize": 1.5
                           }
                         ],
-                        "minYValue": -1.1,
-                        "maxYValue": 1.1,
+                        "minYValue": -180.0,
+                        "maxYValue": 180.0,
                         "showLegend": true,
                         "legendDisplay": "top",
                         "showPlotValuesInLegend": true,
                         "isSynced": true,
                         "xAxisVal": "timestamp",
                         "timeWindowMode": "sliding",
-                        "yAxisLabel": "quaternion",
+                        "yAxisLabel": "deg",
                         "followingViewWidth": 30.0
                       },
-                      "title": "Attitude quaternion from EKF",
+                      "title": "RPY deg",
                       "version": 1
                     }
                   },
@@ -216,7 +216,7 @@
                           "#e15759"
                         ]
                       },
-                      "title": "EKF depth",
+                    "title": "State depth",
                       "version": 1
                     },
                     "size": 0.25
@@ -282,7 +282,7 @@
                       "panelType": "Markdown",
                       "config": {
                         "renderMode": "static",
-                        "markdown": "# Abyss live tuning\n\nUse the Parameters panel to edit these nodes at runtime:\n\n- `/pid_controller`: `kp_*`, `ki_*`, `kd_*`\n- `/abyss_ekf_node`: `Q`, `R_depth`, `R_imu`\n- `/abyss_gamepad_teleop`: deadzone, axis mapping, velocity scale, depth step\n- `/abyss_udp_driver`: magnetic scale and PWM model parameters\n- `/abyss_sim_data_bridge`: simulation PWM model and simulated status values\n\nSuggested workflow: change one parameter, watch the plots for 10-20 seconds, then continue.\n\nFor true slider-to-parameter controls, add a small custom Foxglove extension that calls\n`context.setParameter(...)`. This layout keeps the built-in Parameters panel as the safe baseline."
+                        "markdown": "# Abyss live tuning\n\nUse the Parameters panel to edit these nodes at runtime:\n\n- `/pid_controller`: `kp_*`, `ki_*`, `kd_*`\n- `/abyss_gamepad_teleop`: deadzone, axis mapping, velocity scale, depth step\n- `/abyss_udp_driver`: magnetic scale and PWM model parameters\n- `/abyss_sim_data_bridge`: simulation PWM model and simulated status values\n\nSuggested workflow: change one parameter, watch the plots for 10-20 seconds, then continue.\n\nFor true slider-to-parameter controls, add a small custom Foxglove extension that calls\n`context.setParameter(...)`. This layout keeps the built-in Parameters panel as the safe baseline."
                       },
                       "title": "Tuning guide",
                       "version": 1
@@ -1195,7 +1195,7 @@
                         "searchTerms": [
                           "/abyss",
                           "udp",
-                          "ekf",
+                          "state",
                           "thruster",
                           "gazebo"
                         ],

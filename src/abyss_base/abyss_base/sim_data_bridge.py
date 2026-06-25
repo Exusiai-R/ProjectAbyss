@@ -51,23 +51,23 @@ class SimDataBridgeNode(Node):
 
     def declare_runtime_parameters(self):
         defaults = {
-            'sim_temperature': 25.0,
-            'sim_status': 0.0,
-            'sim_magnetic_field_x': 0.0,
-            'sim_magnetic_field_y': 0.0,
-            'sim_magnetic_field_z': 0.0,
-            'pwm_neutral': 1500.0,
-            'pwm_min': 1100.0,
-            'pwm_max': 1900.0,
-            'bldc_force_deadzone': 0.05,
-            'bldc_pwm_deadband': 25.0,
-            'bldc_k': 73.0,
-            'dc_force_deadzone': 0.02,
-            'dc_pwm_deadband': 30.0,
-            'dc_k_forward': 236.0,
-            'dc_k_backward': 302.0,
-            'dc_min_force': -1.5,
-            'dc_max_force': 2.45,
+            'sim_temperature': 25.0,               # 仿真状态温度占位值，用于 /abyss/sensor/status
+            'sim_status': 0.0,                     # 仿真状态码占位值，用于 /abyss/sensor/status
+            'sim_magnetic_field_x': 0.0,           # 仿真磁力计 X 分量，单位 T
+            'sim_magnetic_field_y': 0.0,           # 仿真磁力计 Y 分量，单位 T
+            'sim_magnetic_field_z': 0.0,           # 仿真磁力计 Z 分量，单位 T
+            'pwm_neutral': 1500.0,                 # 仿真 PWM 中位，用于对齐实机停转值
+            'pwm_min': 1100.0,                     # 仿真 PWM 下限，用于 Foxglove 观察限幅
+            'pwm_max': 1900.0,                     # 仿真 PWM 上限，用于 Foxglove 观察限幅
+            'bldc_force_deadzone': 0.05,           # 仿真水平电机推力死区
+            'bldc_pwm_deadband': 25.0,             # 仿真水平电机 PWM 死区补偿
+            'bldc_k': 73.0,                        # 仿真水平电机力到 PWM 系数
+            'dc_force_deadzone': 0.02,             # 仿真垂直电机推力死区
+            'dc_pwm_deadband': 30.0,               # 仿真垂直电机 PWM 死区补偿
+            'dc_k_forward': 236.0,                 # 仿真垂直电机正向力到 PWM 系数
+            'dc_k_backward': 302.0,                # 仿真垂直电机反向力到 PWM 系数
+            'dc_min_force': -1.5,                  # 仿真垂直电机反向力限幅，单位 N
+            'dc_max_force': 2.45,                  # 仿真垂直电机正向力限幅，单位 N
         }
 
         for name, value in defaults.items():

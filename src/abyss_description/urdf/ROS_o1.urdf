@@ -39,7 +39,7 @@
   </link>
   <joint name="thruster_s1" type="continuous">
     <origin xyz="0.1096 -0.1496 -0.006" rpy="3.14159265358979 0 1.5707963267949" />
-    <parent link="base_link" /><child link="s1_link" /><axis xyz="0 0 1" />
+    <parent link="base_link" /><child link="s1_link" /><axis xyz="0 0 -1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
 
@@ -57,7 +57,7 @@
   </link>
   <joint name="thruster_s2" type="continuous">
     <origin xyz="-0.1054 -0.1496 -0.0062" rpy="3.14159265358979 0 1.5707963267949" />
-    <parent link="base_link" /><child link="s2_link" /><axis xyz="0 0 1" />
+    <parent link="base_link" /><child link="s2_link" /><axis xyz="0 0 -1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
 
@@ -75,7 +75,7 @@
   </link>
   <joint name="thruster_s3" type="continuous">
     <origin xyz="0.1098986 0.1496 -0.006" rpy="3.14159265358979 0 1.5707963267949" />
-    <parent link="base_link" /><child link="s3_link" /><axis xyz="0 0 1" />
+    <parent link="base_link" /><child link="s3_link" /><axis xyz="0 0 -1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
 
@@ -93,7 +93,7 @@
   </link>
   <joint name="thruster_s4" type="continuous">
     <origin xyz="-0.1051014 0.1496 -0.0062" rpy="3.14159265358979 0 1.5707963267949" />
-    <parent link="base_link" /><child link="s4_link" /><axis xyz="0 0 1" />
+    <parent link="base_link" /><child link="s4_link" /><axis xyz="0 0 -1" />
     <dynamics damping="0.02" friction="0.02" />
   </joint>
 

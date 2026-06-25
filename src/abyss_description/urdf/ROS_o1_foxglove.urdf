@@ -1,0 +1,261 @@
+<?xml version="1.0" ?>
+<!--
+  Foxglove-only visual description.
+  Keep joint origins, axes, inertial, collision and gazebo plugins aligned with
+  ROS_o1.urdf. Only edit <visual> mesh origins/materials here, so display
+  fixes do not disturb Gazebo or thruster allocation geometry.
+-->
+<robot name="abyss_description_foxglove">
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.004097477 0.000148676 -0.002473506" rpy="0 0 0" />
+      <mass value="2.7134332" />
+      <inertia ixx="0.004" ixy="0" ixz="0" iyy="0.016" iyz="0" izz="0.016" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="-1.5707963267949 0 1.5707963267949" />
+      <geometry><mesh filename="package://abyss_description/meshes/base_link.STL" /></geometry>
+      <material name=""><color rgba="1 1 1 0.7" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://abyss_description/meshes/base_link.STL" /></geometry>
+    </collision>
+	  </link>
+
+  <link name="imu_link" />
+  <joint name="imu_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="imu_link" />
+  </joint>
+	
+	  <link name="s1_link">
+    <inertial>
+      <origin xyz="-1.9946E-07 -1.0833E-07 -0.014672" rpy="0 0 0" />
+      <mass value="0.05" />
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="-1.5707963267949 0 1.5707963267949" />
+      <geometry><mesh filename="package://abyss_description/meshes/s1_link.STL" /></geometry>
+      <material name=""><color rgba="0.3 0.3 0.3 1" /></material>
+    </visual>
+  </link>
+  <joint name="thruster_s1" type="continuous">
+    <origin xyz="0.1096 -0.1496 -0.006" rpy="3.14159265358979 0 1.5707963267949" />
+    <parent link="base_link" /><child link="s1_link" /><axis xyz="0 0 1" />
+    <dynamics damping="0.02" friction="0.02" />
+  </joint>
+
+  <link name="s2_link">
+    <inertial>
+      <origin xyz="-1.9946E-07 -1.0833E-07 -0.014672" rpy="0 0 0" />
+      <mass value="0.05" />
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="-1.5707963267949 0 1.5707963267949" />
+      <geometry><mesh filename="package://abyss_description/meshes/s2_link.STL" /></geometry>
+      <material name=""><color rgba="0.3 0.3 0.3 1" /></material>
+    </visual>
+  </link>
+  <joint name="thruster_s2" type="continuous">
+    <origin xyz="-0.1054 -0.1496 -0.0062" rpy="3.14159265358979 0 1.5707963267949" />
+    <parent link="base_link" /><child link="s2_link" /><axis xyz="0 0 1" />
+    <dynamics damping="0.02" friction="0.02" />
+  </joint>
+
+  <link name="s3_link">
+    <inertial>
+      <origin xyz="1.9946E-07 1.0833E-07 -0.014672" rpy="0 0 0" />
+      <mass value="0.05" />
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="-1.5707963267949 0 1.5707963267949" />
+      <geometry><mesh filename="package://abyss_description/meshes/s3_link.STL" /></geometry>
+      <material name=""><color rgba="0.3 0.3 0.3 1" /></material>
+    </visual>
+  </link>
+  <joint name="thruster_s3" type="continuous">
+    <origin xyz="0.1098986 0.1496 -0.006" rpy="3.14159265358979 0 1.5707963267949" />
+    <parent link="base_link" /><child link="s3_link" /><axis xyz="0 0 1" />
+    <dynamics damping="0.02" friction="0.02" />
+  </joint>
+
+  <link name="s4_link">
+    <inertial>
+      <origin xyz="1.9946E-07 1.0833E-07 -0.014672" rpy="0 0 0" />
+      <mass value="0.05" />
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="-1.5707963267949 0 1.5707963267949" />
+      <geometry><mesh filename="package://abyss_description/meshes/s4_link.STL" /></geometry>
+      <material name=""><color rgba="0.3 0.3 0.3 1" /></material>
+    </visual>
+  </link>
+  <joint name="thruster_s4" type="continuous">
+    <origin xyz="-0.1051014 0.1496 -0.0062" rpy="3.14159265358979 0 1.5707963267949" />
+    <parent link="base_link" /><child link="s4_link" /><axis xyz="0 0 1" />
+    <dynamics damping="0.02" friction="0.02" />
+  </joint>
+
+  <link name="l1_link">
+    <inertial>
+      <origin xyz="-2.058E-09 1.3641E-09 -0.0092424" rpy="0 0 0" />
+      <mass value="0.08" />
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="-1.5707963267949 0 1.5707963267949" />
+      <geometry><mesh filename="package://abyss_description/meshes/l1_link.STL" /></geometry>
+      <material name=""><color rgba="0.3 0.3 0.3 1" /></material>
+    </visual>
+  </link>
+  <joint name="thruster_l1" type="continuous">
+    <origin xyz="0.0085 0.112 0" rpy="1.5707963267949 0 1.5707963267949" />
+    <parent link="base_link" /><child link="l1_link" /><axis xyz="0 0 1" />
+    <dynamics damping="0.02" friction="0.02" />
+  </joint>
+
+  <link name="l2_link">
+    <inertial>
+      <origin xyz="2.058E-09 -1.3641E-09 -0.0092424" rpy="0 0 0" />
+      <mass value="0.08" />
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="-1.5707963267949 0 1.5707963267949" />
+      <geometry><mesh filename="package://abyss_description/meshes/l2_link.STL" /></geometry>
+      <material name=""><color rgba="0.3 0.3 0.3 1" /></material>
+    </visual>
+  </link>
+  <joint name="thruster_l2" type="continuous">
+    <origin xyz="0.0085 -0.112 0" rpy="1.5707963267949 0 1.5707963267949" />
+    <parent link="base_link" /><child link="l2_link" /><axis xyz="0 0 1" />
+    <dynamics damping="0.02" friction="0.02" />
+  </joint>
+
+	  <gazebo reference="imu_link">
+	    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100.0</update_rate> <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+        <ros>
+          <namespace>/abyss</namespace>
+          <remapping>~/out:=imu/data_raw</remapping>
+        </ros>
+        <initial_orientation_as_reference>false</initial_orientation_as_reference>
+      </plugin>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.005</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.005</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.005</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+
+  <gazebo>
+    <plugin name="depth_sensor_plugin" filename="libgazebo_ros_p3d.so">
+      <ros>
+        <namespace>/abyss</namespace>
+        <remapping>odom:=depth/data_raw</remapping>
+      </ros>
+      <body_name>base_link</body_name>
+      <frame_name>world</frame_name>
+      <update_rate>20.0</update_rate> <xyz_offset>0 0 0</xyz_offset>
+      <rpy_offset>0 0 0</rpy_offset>
+      <gaussian_noise>0.01</gaussian_noise>
+    </plugin>
+  </gazebo>
+
+  <gazebo>
+    <plugin name="uuv_plugin" filename="libuuv_underwater_object_ros_plugin.so">
+      <fluid_density>1000.0</fluid_density>
+      <flow_velocity_topic>hydrodynamics/current_velocity</flow_velocity_topic>
+      <debug>0</debug>
+
+      <link name="base_link">
+        <neutrally_buoyant>0</neutrally_buoyant>
+        <volume>0.0030734</volume>
+        <center_of_buoyancy>0.002797 0.000148 0.15</center_of_buoyancy>
+
+        <hydrodynamic_model>
+          <type>fossen</type>
+          <added_mass>
+            0 0 0 0 0 0
+            0 0 0 0 0 0
+            0 0 0 0 0 0
+            0 0 0 0 0 0
+            0 0 0 0 0 0
+            0 0 0 0 0 0
+          </added_mass>
+          <linear_damping>
+            -1.0 -1.0 -2.0 -0.1 -0.1 -0.1
+          </linear_damping>
+          <quadratic_damping>
+            -8.0 -8.0 -15.0 -1.0 -1.0 -1.0
+          </quadratic_damping>
+        </hydrodynamic_model>
+      </link>
+    </plugin>
+  </gazebo>
+
+  <gazebo>
+    <plugin name="gazebo_ros_force_s1" filename="libgazebo_ros_force.so">
+      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_s1</remapping></ros>
+      <link_name>s1_link</link_name><force_frame>link</force_frame>
+    </plugin>
+  </gazebo>
+  <gazebo>
+    <plugin name="gazebo_ros_force_s2" filename="libgazebo_ros_force.so">
+      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_s2</remapping></ros>
+      <link_name>s2_link</link_name><force_frame>link</force_frame>
+    </plugin>
+  </gazebo>
+  <gazebo>
+    <plugin name="gazebo_ros_force_s3" filename="libgazebo_ros_force.so">
+      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_s3</remapping></ros>
+      <link_name>s3_link</link_name><force_frame>link</force_frame>
+    </plugin>
+  </gazebo>
+  <gazebo>
+    <plugin name="gazebo_ros_force_s4" filename="libgazebo_ros_force.so">
+      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_s4</remapping></ros>
+      <link_name>s4_link</link_name><force_frame>link</force_frame>
+    </plugin>
+  </gazebo>
+  <gazebo>
+    <plugin name="gazebo_ros_force_l1" filename="libgazebo_ros_force.so">
+      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_l1</remapping></ros>
+      <link_name>l1_link</link_name><force_frame>link</force_frame>
+    </plugin>
+  </gazebo>
+  <gazebo>
+    <plugin name="gazebo_ros_force_l2" filename="libgazebo_ros_force.so">
+      <ros><namespace>/abyss/hardware</namespace><remapping>gazebo_ros_force:=cmd_thruster_l2</remapping></ros>
+      <link_name>l2_link</link_name><force_frame>link</force_frame>
+    </plugin>
+  </gazebo>
+  <gazebo>
+  <plugin name="gazebo_ros_p3d" filename="libgazebo_ros_p3d.so">
+    <ros>
+      <namespace>/abyss/truth</namespace>
+      <remapping>odom:=ground_truth</remapping>
+    </ros>
+    <body_name>base_link</body_name>
+    <frame_name>world</frame_name>
+    <update_rate>50.0</update_rate>
+  </plugin>
+  </gazebo>
+
+</robot>

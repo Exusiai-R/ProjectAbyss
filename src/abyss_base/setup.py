@@ -27,6 +27,7 @@ setup(
             'udp_driver = abyss_base.udp_driver:main',
             'gz_translator = abyss_base.gz_translator:main',
             'sim_data_bridge = abyss_base.sim_data_bridge:main',
+            'thruster_visual_joint_state_publisher = abyss_base.thruster_visual_joint_state_publisher:main',
         ],
     },
 )

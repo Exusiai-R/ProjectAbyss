@@ -25,7 +25,8 @@ setup(
     entry_points={
         'console_scripts': [
             'pid_controller = abyss_control.pid_controller:main',
-            'gamepad_teleop = abyss_control.gamepad_teleop:main'
+            'gamepad_teleop = abyss_control.gamepad_teleop:main',
+            'manual_thruster_allocator = abyss_control.manual_thruster_allocator:main',
         ],
     },
 )

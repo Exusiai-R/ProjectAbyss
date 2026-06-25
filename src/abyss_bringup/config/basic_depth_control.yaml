@@ -1,0 +1,96 @@
+pid_controller:
+  ros__parameters:
+    control_mode: cascaded_depth               # 控制模式：cascaded_depth 用深度外环+速度内环；basic_depth 为单环定深
+    enable_roll_control: false                 # 关闭 roll 姿态修正，避免垂推差动干扰定深
+    enable_pitch_control: true                #  pitch 姿态修正，避免垂推差动干扰定深
+    enable_yaw_hold: false                     # 关闭绝对 yaw 保持，磁力计默认不参与闭环
+    enable_sway_control: false                 # 关闭左右平移闭环，因为当前没有可靠 y/vy 观测
+    enable_horizontal_buoyancy_projection: false # 关闭姿态浮力水平投影，避免水平电机乱参与
+    enable_buoyancy_feedforward: true          # 固定浮力前馈，只作用在 Z 轴；若要纯 PID 可改 false
+    estimated_buoyancy: -3.0                   # 固定净浮力估计，单位 N，正值会叠加向下补偿
+    force_dive_force_z: -5.0                   # 强制下潜额外 Z 向力，负值表示下潜
+    force_dive_stop_depth: -0.3                # 强制下潜自动停止深度，z 小于等于该值后退出
+    kp_z: 20.0                                 # 串级外环：深度误差到目标 vz 的 P 增益
+    ki_z: 0.0                                  # 串级外环：深度误差积分，先保持 0
+    kd_z: 0.0                                  # 串级外环：通常不使用 D，速度内环负责阻尼
+    kp_vz: 40.0                                # 串级内环：垂向速度误差到 Z 力的 P 增益
+    ki_vz: 6.0                                 # 串级内环：垂向速度积分，稳态误差大时小幅增加
+    kd_vz: 0.0                                 # 串级内环：暂不使用 D，避免放大预测速度噪声
+    cascade_max_target_vz: 0.25                # 深度外环输出的最大目标垂向速度，单位 m/s
+    cascade_z_integral_limit: 1.0              # 深度外环积分限幅
+    cascade_vz_integral_limit: 20.0            # 速度内环积分限幅
+    cascade_max_force_z: 30.0                  # 速度内环最大 Z 向力输出，单位 N
+    kp_roll: 0.0                               # roll 姿态环关闭时不生效，保留参数方便回退
+    ki_roll: 0.0                               # roll 姿态环关闭时不生效
+    kd_roll: 0.0                               # roll 姿态环关闭时不生效
+    kp_pitch: 2.0                              # pitch 姿态环关闭时不生效，保留参数方便回退
+    ki_pitch: 5.0                              # pitch 姿态环关闭时不生效
+    kd_pitch: 0.2                              # pitch 姿态环关闭时不生效
+    max_roll_torque: 0.0                       # roll 最大力矩设 0，双重保险
+    max_pitch_torque: 100.0                      # pitch 最大力矩
+
+manual_thruster_allocator:
+  ros__parameters:
+    allocation_mode: manual_6dof               # 推力分配模式：basic_depth 不使用 TAM，只平均分配 Z 力到四个垂推 or manual_6dof
+    max_abs_thrust: 10.0                       # 单路推力限幅，单位 N，需与 udp_driver 垂推映射范围匹配
+    heave_scale: 0.25                          # force.z 平均分到四个垂推，每路 1/4
+    surge_scale: 0.0                           # 基础定深模式不用水平推进，保持 0
+    yaw_scale: 0.0                             # 基础定深模式不用 yaw 差动，保持 0
+    roll_scale: 0.0                            # 关闭 roll 差动
+    pitch_scale: 0.0                           # 关闭 pitch 差动
+
+abyss_direct_state_node:
+  ros__parameters:
+    depth_velocity_alpha: 0.8                 # 深度差分速度低通系数，越大越平滑但响应越慢
+    max_depth_dt: 0.5                          # 深度帧超时阈值，超过后 vz 清零
+    publish_predicted_depth: true              # 发布 /abyss/state/depth_predicted，用 IMU 预测补齐深度空白
+    enable_imu_depth_prediction: true          # 开启 IMU z 轴加速度预测，补偿深度计更新慢
+    imu_prediction_max_dt: 0.1                 # IMU 预测最大 dt，超过该间隔跳过积分
+    imu_accel_z_bias: 9.80665                  # IMU z 轴静止偏置；若 /imu 已去重力则改为 0
+    imu_accel_z_scale: 1.0                     # IMU z 轴加速度方向/比例，预测方向反了改为 -1
+    imu_accel_z_deadzone: 0.1                 # IMU z 加速度死区，过滤静止抖动，单位 m/s^2
+    imu_accel_z_alpha: 0.7                     # IMU z 加速度低通系数，越大越平滑
+    imu_max_abs_accel_z: 3.0                   # IMU z 预测加速度限幅，防止撞击/坏帧积分炸掉
+    depth_position_correction_gain: 0.35       # 深度计到来时对预测 z 的校正比例
+    depth_velocity_correction_gain: 0.15       # 深度计到来时对预测 vz 的校正比例
+    publish_tf: true                           # 发布 odom -> base_link，Foxglove 3D 显示需要
+
+abyss_gamepad_teleop:
+  ros__parameters:
+    axis_left_horizontal: 1                    # 左水平电机 PWM 轴编号，Xbox 左摇杆 Y
+    axis_right_horizontal: 4                   # 右水平电机 PWM 轴编号，Xbox 右摇杆 Y
+    axis_left_trigger: 2                         # Xbox LT 扳机轴编号，仅用于调试日志识别
+    axis_right_trigger: 5                        # Xbox RT 扳机轴编号，仅用于调试日志识别
+    horizontal_pwm_neutral: 1500               # 左右水平电机摇杆中位/停止 PWM
+    horizontal_pwm_span: 400                   # 摇杆满量程 PWM 偏移，方向反了可改为 -400
+    horizontal_pwm_min: 1100                   # 手柄直控水平电机 PWM 下限
+    horizontal_pwm_max: 1900                   # 手柄直控水平电机 PWM 上限
+    depth_step: 0.05                            # 十字键每次调整目标深度的步长，单位 m
+    force_dive_target_z: -0.5                  # 按住 A 强制下潜时写入的目标深度
+    depth_surface_limit: 0.0                   # 目标深度上限，通常不允许高于水面
+    depth_floor_limit: -20.0                   # 目标深度下限，防止误操作给过深目标
+
+abyss_udp_driver:
+  ros__parameters:
+    horizontal_pwm_neutral: 1500.0              # 水平电机急停/归中 PWM，当前硬件停转位是 1500
+    bldc_k: 118.6                            # 水平电机力到 PWM 系数，按 10N 对应 1100/1900 满行程估算
+    dc_k_forward: 148.6                      # 垂直电机正向力到 PWM 系数，按 10N 对应 2000 满行程估算
+    dc_k_backward: 148.6                     # 垂直电机反向力到 PWM 系数，按 10N 对应 1000 满行程估算
+    vertical_pwm_min: 1000.0                   # 垂直电机 PWM 下限，影响最大反向垂推
+    vertical_pwm_max: 2000.0                   # 垂直电机 PWM 上限，影响最大正向垂推
+    dc_min_force: -10.0                        # 垂直电机反向力限幅，单位 N
+    dc_max_force: 10.0                         # 垂直电机正向力限幅，单位 N
+    pwm_direction_thruster_l1: 1.0             # l1 PWM 方向系数，实测反向时改为 -1
+    pwm_direction_thruster_l2: 1.0             # l2 PWM 方向系数，实测反向时改为 -1
+    pwm_direction_thruster_s1: 1.0             
+    pwm_direction_thruster_s3: 1.0              
+    pwm_direction_thruster_s2: -1.0             
+    pwm_direction_thruster_s4: -1.0              
+
+abyss_sim_data_bridge:
+  ros__parameters:
+    bldc_k: 118.6                              # 仿真水平电机力到 PWM 系数，与实机 10N 满行程配置一致
+    dc_k_forward: 148.6                        # 仿真垂直电机正向力到 PWM 系数，与实机配置一致
+    dc_k_backward: 148.6                       # 仿真垂直电机反向力到 PWM 系数，与实机配置一致
+    dc_min_force: -10.0                        # 仿真垂直电机反向力限幅，单位 N
+    dc_max_force: 10.0                         # 仿真垂直电机正向力限幅，单位 N

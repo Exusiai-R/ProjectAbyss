@@ -117,10 +117,11 @@ def overview_tab():
     )
 
     depth = plot(
-        "Depth: sensor vs EKF",
+        "Depth: sensor vs state",
         [
             series("/abyss/sensor/depth.pose.pose.position.z", "depth sensor", "#4e79a7"),
-            series("/abyss/state/odom.pose.pose.position.z", "ekf z", "#f28e2b"),
+            series("/abyss/state/depth_predicted.pose.pose.position.z", "predicted depth", "#59a14f"),
+            series("/abyss/state/odom.pose.pose.position.z", "state z", "#f28e2b"),
         ],
         min_y=-5.0,
         max_y=1.0,
@@ -128,16 +129,15 @@ def overview_tab():
     )
 
     attitude = plot(
-        "Attitude quaternion from EKF",
+        "RPY deg",
         [
-            series("/abyss/state/odom.pose.pose.orientation.x", "x", "#59a14f"),
-            series("/abyss/state/odom.pose.pose.orientation.y", "y", "#edc948"),
-            series("/abyss/state/odom.pose.pose.orientation.z", "z", "#b07aa1"),
-            series("/abyss/state/odom.pose.pose.orientation.w", "w", "#4e79a7"),
+            series("/abyss/debug/rpy_deg.vector.x", "roll", "#59a14f"),
+            series("/abyss/debug/rpy_deg.vector.y", "pitch", "#edc948"),
+            series("/abyss/debug/rpy_deg.vector.z", "yaw", "#b07aa1"),
         ],
-        min_y=-1.1,
-        max_y=1.1,
-        y_label="quaternion",
+        min_y=-180.0,
+        max_y=180.0,
+        y_label="deg",
     )
 
     wrench = plot(
@@ -156,7 +156,7 @@ def overview_tab():
         [
             (
                 GaugePanel(
-                    title="EKF depth",
+                    title="State depth",
                     config=GaugeConfig(
                         path="/abyss/state/odom.pose.pose.position.z",
                         style="bar",
@@ -205,7 +205,6 @@ def tuning_tab():
                 "Use the Parameters panel to edit these nodes at runtime:",
                 "",
                 "- `/pid_controller`: `kp_*`, `ki_*`, `kd_*`",
-                "- `/abyss_ekf_node`: `Q`, `R_depth`, `R_imu`",
                 "- `/abyss_gamepad_teleop`: deadzone, axis mapping, velocity scale, depth step",
                 "- `/abyss_udp_driver`: magnetic scale and PWM model parameters",
                 "- `/abyss_sim_data_bridge`: simulation PWM model and simulated status values",
@@ -450,7 +449,7 @@ def topology_tab():
                                     search_terms=[
                                         "/abyss",
                                         "udp",
-                                        "ekf",
+                                        "state",
                                         "thruster",
                                         "gazebo",
                                     ],

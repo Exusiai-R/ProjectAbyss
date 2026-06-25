@@ -1,0 +1,30 @@
+# 推力/PWM 直接赋值。运行前请停止主链路 udp_driver，因为本工具需要独占 UDP 8888。
+bind_host: 0.0.0.0              # UDP 监听地址，实机一般保持 0.0.0.0
+port: 8888                      # 下位机遥测/控制端口，需与下位机一致
+heartbeat_timeout: null         # 等待下位机遥测帧超时秒数，null 表示一直等待
+
+neutral_pwm: 1500               # 垂直电机和附加 PWM 的默认归中值
+horizontal_neutral_pwm: 1500    # 水平电机急停/归中 PWM，当前硬件停转位是 1500
+motor_pwm_min: 1000             # 六路电机 PWM 允许下限，测试更激进时才降低
+motor_pwm_max: 2000             # 六路电机 PWM 允许上限，测试更激进时才提高
+extra_pwm_min: 500              # extra1/2/3 舵机 PWM 允许下限
+extra_pwm_max: 2500             # extra1/2/3 舵机 PWM 允许上限
+send_rate_hz: 20.0              # 重复发送 PWM 的频率
+neutral_count: 12               # 退出时连续发送归中包数量
+neutral_delay: 0.02             # 归中包间隔，单位秒
+require_arm: false              # 是否要求输入 ARM 后才执行非中位 PWM
+claw_state: 0                   # 旧爪子状态位，当前主要使用 extra1/extra2
+
+pwm:
+  m1: 1600                      # thruster_l1 水平电机 PWM
+  m2: 1600                      # thruster_l2 水平电机 PWM
+  m3: 1600                      # thruster_s1 垂直电机 PWM 下
+  m4: 1600                      # thruster_s3 垂直电机 PWM 下
+  m5: 1600                      # thruster_s2 垂直电机 PWM 上
+  m6: 1600                      # thruster_s4 垂直电机 PWM 下
+
+extra_pwm:
+  extra1: 1500                  # 爪子前后移动舵机 PWM，范围 500..2500
+  extra2: 1500                  # 爪子开关舵机 PWM，范围 500..2500
+  extra3: 1500                  # 备用 PWM
+# 各系统组成 抓去机构 操作控制系统等方面 设计方案

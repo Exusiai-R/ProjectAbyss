@@ -11,9 +11,8 @@ parameter names shown by the Foxglove Parameters panel.
 ## Tuned Parameters
 
 - `/pid_controller.kp_*`, `/pid_controller.ki_*`, `/pid_controller.kd_*`
-- `/abyss_ekf_node.Q`, `/abyss_ekf_node.R_depth`, `/abyss_ekf_node.R_imu`
 - `/abyss_gamepad_teleop.deadzone`, axis mapping, velocity scales, depth limits,
-  and depth step
+  depth step, claw button mapping, and claw servo PWM limits
 - `/abyss_udp_driver.magnetic_field_scale` and PWM conversion parameters. The
   default scale is `1e-6` because the lower controller reports magnetometer
   values in microtesla and ROS `sensor_msgs/MagneticField` uses tesla.

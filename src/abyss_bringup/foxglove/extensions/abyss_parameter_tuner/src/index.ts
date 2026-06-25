@@ -30,13 +30,13 @@ type SliderGroup = {
 };
 
 const PID_DEFAULTS: Record<string, { p: number; i: number; d: number }> = {
-  vx: { p: 50, i: 5, d: 0 },
-  vy: { p: 50, i: 5, d: 0 },
-  vyaw: { p: 20, i: 2, d: 0 },
-  z: { p: 20, i: 0, d: 15 },
-  roll: { p: 20, i: 0, d: 5 },
-  pitch: { p: 20, i: 0, d: 5 },
-  yaw: { p: 5, i: 0, d: 2 },
+  vx: { p: 50, i: 5, d: 0 }, // 前进/后退速度环默认增益
+  vy: { p: 50, i: 5, d: 0 }, // 左右平移速度环默认增益，实机默认不启用 sway
+  vyaw: { p: 20, i: 2, d: 0 }, // 手柄偏航角速度环默认增益
+  z: { p: 20, i: 0, d: 15 }, // 定深环默认增益
+  roll: { p: 20, i: 0, d: 5 }, // 横滚姿态环默认增益
+  pitch: { p: 20, i: 0, d: 5 }, // 俯仰姿态环默认增益
+  yaw: { p: 5, i: 0, d: 2 }, // 绝对偏航保持默认增益，yaw hold 关闭时不生效
 };
 
 function slider(
@@ -76,7 +76,7 @@ function magScaleSlider(): SliderSpec {
     -9,
     0,
     0.05,
-    1e-6,
+    1e-6, // 磁力计单位换算默认值：uT -> Tesla
     {
       toParameterValue: (value) => 10 ** value,
       toSliderValue: (value) => Math.log10(Math.max(value, 1e-12)),
@@ -88,18 +88,18 @@ function magScaleSlider(): SliderSpec {
 function pwmSliders(nodeName: string): SliderSpec[] {
   const prefix = `/${nodeName}`;
   return [
-    slider("pwm_neutral", `${prefix}.pwm_neutral`, 1400, 1600, 1, 1500, { integer: true }),
-    slider("pwm_min", `${prefix}.pwm_min`, 900, 1500, 1, 1100, { integer: true }),
-    slider("pwm_max", `${prefix}.pwm_max`, 1500, 2100, 1, 1900, { integer: true }),
-    slider("bldc_force_deadzone", `${prefix}.bldc_force_deadzone`, 0, 0.2, 0.005, 0.05),
-    slider("bldc_pwm_deadband", `${prefix}.bldc_pwm_deadband`, 0, 100, 1, 25),
-    slider("bldc_k", `${prefix}.bldc_k`, 0, 500, 1, 73),
-    slider("dc_force_deadzone", `${prefix}.dc_force_deadzone`, 0, 0.2, 0.005, 0.02),
-    slider("dc_pwm_deadband", `${prefix}.dc_pwm_deadband`, 0, 100, 1, 30),
-    slider("dc_k_forward", `${prefix}.dc_k_forward`, 0, 500, 1, 236),
-    slider("dc_k_backward", `${prefix}.dc_k_backward`, 0, 500, 1, 302),
-    slider("dc_min_force", `${prefix}.dc_min_force`, -5, -0.01, 0.01, -1.5),
-    slider("dc_max_force", `${prefix}.dc_max_force`, 0.01, 5, 0.01, 2.45),
+    slider("pwm_neutral", `${prefix}.pwm_neutral`, 1400, 1600, 1, 1500, { integer: true }), // 电机停转中位 PWM
+    slider("pwm_min", `${prefix}.pwm_min`, 900, 1500, 1, 1100, { integer: true }), // PWM 下限
+    slider("pwm_max", `${prefix}.pwm_max`, 1500, 2100, 1, 1900, { integer: true }), // PWM 上限
+    slider("bldc_force_deadzone", `${prefix}.bldc_force_deadzone`, 0, 0.2, 0.005, 0.05), // 水平电机推力死区
+    slider("bldc_pwm_deadband", `${prefix}.bldc_pwm_deadband`, 0, 100, 1, 25), // 水平电机 PWM 死区补偿
+    slider("bldc_k", `${prefix}.bldc_k`, 0, 500, 1, 73), // 水平电机力到 PWM 系数
+    slider("dc_force_deadzone", `${prefix}.dc_force_deadzone`, 0, 0.2, 0.005, 0.02), // 垂直电机推力死区
+    slider("dc_pwm_deadband", `${prefix}.dc_pwm_deadband`, 0, 100, 1, 30), // 垂直电机 PWM 死区补偿
+    slider("dc_k_forward", `${prefix}.dc_k_forward`, 0, 500, 1, 236), // 垂直电机正向力到 PWM 系数
+    slider("dc_k_backward", `${prefix}.dc_k_backward`, 0, 500, 1, 302), // 垂直电机反向力到 PWM 系数
+    slider("dc_min_force", `${prefix}.dc_min_force`, -5, -0.01, 0.01, -1.5), // 垂直电机反向力限幅
+    slider("dc_max_force", `${prefix}.dc_max_force`, 0.01, 5, 0.01, 2.45), // 垂直电机正向力限幅
   ];
 }
 
@@ -107,36 +107,39 @@ const GROUPS: SliderGroup[] = [
   {
     title: "PID",
     description: "Closed-loop gains on /pid_controller.",
-    sliders: pidSliders(),
-  },
-  {
-    title: "EKF",
-    description: "Process and measurement noise on /abyss_ekf_node.",
     sliders: [
-      slider("Q", "/abyss_ekf_node.Q", 0, 1, 0.001, 0.05),
-      slider("R_depth", "/abyss_ekf_node.R_depth", 0.001, 5, 0.001, 0.1),
-      slider("R_imu", "/abyss_ekf_node.R_imu", 0.001, 5, 0.001, 0.1),
-      slider("max_dt", "/abyss_ekf_node.max_dt", 0.02, 1, 0.01, 0.25),
-      slider("dt_warn_period", "/abyss_ekf_node.dt_warn_period", 0, 30, 0.5, 5),
+      ...pidSliders(),
+      slider("enable_roll_control", "/pid_controller.enable_roll_control", 0, 1, 1, 1, { integer: true }), // roll 姿态环开关：1 开启，0 关闭
+      slider("enable_pitch_control", "/pid_controller.enable_pitch_control", 0, 1, 1, 1, { integer: true }), // pitch 姿态环开关：1 开启，0 关闭
+      slider("max_roll_torque", "/pid_controller.max_roll_torque", 0, 10, 0.1, 5), // roll 姿态环最大力矩
+      slider("max_pitch_torque", "/pid_controller.max_pitch_torque", 0, 10, 0.1, 5), // pitch 姿态环最大力矩
     ],
   },
   {
     title: "Gamepad",
     description: "Deadzone, axis mapping, velocity scales, and depth stepping.",
     sliders: [
-      slider("deadzone", "/abyss_gamepad_teleop.deadzone", 0, 0.5, 0.01, 0.1),
-      slider("axis_surge", "/abyss_gamepad_teleop.axis_surge", 0, 31, 1, 1, { integer: true }),
-      slider("axis_sway", "/abyss_gamepad_teleop.axis_sway", 0, 31, 1, 0, { integer: true }),
-      slider("axis_yaw", "/abyss_gamepad_teleop.axis_yaw", 0, 31, 1, 3, { integer: true }),
+      slider("deadzone", "/abyss_gamepad_teleop.deadzone", 0, 0.5, 0.01, 0.1), // 手柄解析死区
+      slider("axis_surge", "/abyss_gamepad_teleop.axis_surge", 0, 31, 1, 1, { integer: true }), // 前进/后退轴编号
+      slider("axis_sway", "/abyss_gamepad_teleop.axis_sway", 0, 31, 1, 0, { integer: true }), // 左右平移轴编号
+      slider("axis_yaw", "/abyss_gamepad_teleop.axis_yaw", 0, 31, 1, 3, { integer: true }), // 偏航轴编号
       slider("axis_dpad_heave", "/abyss_gamepad_teleop.axis_dpad_heave", 0, 31, 1, 7, {
         integer: true,
-      }),
-      slider("surge_scale", "/abyss_gamepad_teleop.surge_scale", 0, 3, 0.05, 1),
-      slider("sway_scale", "/abyss_gamepad_teleop.sway_scale", 0, 3, 0.05, 1),
-      slider("yaw_rate_scale", "/abyss_gamepad_teleop.yaw_rate_scale", 0, 3, 0.05, 1.5),
-      slider("depth_step", "/abyss_gamepad_teleop.depth_step", 0.05, 1, 0.05, 0.2),
-      slider("depth_surface_limit", "/abyss_gamepad_teleop.depth_surface_limit", -5, 5, 0.05, 0),
-      slider("depth_floor_limit", "/abyss_gamepad_teleop.depth_floor_limit", -50, 0, 0.1, -20),
+      }), // 十字键深度轴编号
+      slider("button_claw_forward", "/abyss_gamepad_teleop.button_claw_forward", 0, 31, 1, 5, { integer: true }), // 爪子前移按钮，默认 RB
+      slider("button_claw_backward", "/abyss_gamepad_teleop.button_claw_backward", 0, 31, 1, 4, { integer: true }), // 爪子后移按钮，默认 LB
+      slider("button_claw_open", "/abyss_gamepad_teleop.button_claw_open", 0, 31, 1, 3, { integer: true }), // 爪子张开按钮，默认 Y
+      slider("button_claw_close", "/abyss_gamepad_teleop.button_claw_close", 0, 31, 1, 1, { integer: true }), // 爪子闭合按钮，默认 B
+      slider("claw_pwm_neutral", "/abyss_gamepad_teleop.claw_pwm_neutral", 500, 2500, 1, 1500, { integer: true }), // 爪子舵机中位 PWM
+      slider("claw_pwm_min", "/abyss_gamepad_teleop.claw_pwm_min", 500, 2500, 1, 500, { integer: true }), // 爪子舵机 PWM 下限
+      slider("claw_pwm_max", "/abyss_gamepad_teleop.claw_pwm_max", 500, 2500, 1, 2500, { integer: true }), // 爪子舵机 PWM 上限
+      slider("claw_pwm_step", "/abyss_gamepad_teleop.claw_pwm_step", 1, 200, 1, 30, { integer: true }), // 爪子每周期 PWM 微调步长
+      slider("surge_scale", "/abyss_gamepad_teleop.surge_scale", 0, 3, 0.05, 1), // 前进速度比例
+      slider("sway_scale", "/abyss_gamepad_teleop.sway_scale", 0, 3, 0.05, 1), // 左右平移速度比例
+      slider("yaw_rate_scale", "/abyss_gamepad_teleop.yaw_rate_scale", 0, 3, 0.05, 1.5), // 偏航角速度比例
+      slider("depth_step", "/abyss_gamepad_teleop.depth_step", 0.05, 1, 0.05, 0.2), // 目标深度步长
+      slider("depth_surface_limit", "/abyss_gamepad_teleop.depth_surface_limit", -5, 5, 0.05, 0), // 目标深度上限
+      slider("depth_floor_limit", "/abyss_gamepad_teleop.depth_floor_limit", -50, 0, 0.1, -20), // 目标深度下限
       slider(
         "debug_input_log_threshold",
         "/abyss_gamepad_teleop.debug_input_log_threshold",
@@ -144,7 +147,7 @@ const GROUPS: SliderGroup[] = [
         0.5,
         0.01,
         0.05,
-      ),
+      ), // 手柄输入日志阈值，超过该幅度才打印调试信息
     ],
   },
   {
@@ -156,11 +159,11 @@ const GROUPS: SliderGroup[] = [
     title: "Sim PWM / Status",
     description: "Offline simulation bridge PWM conversion and deterministic status fields.",
     sliders: [
-      slider("sim_temperature", "/abyss_sim_data_bridge.sim_temperature", -10, 60, 0.1, 25),
-      slider("sim_status", "/abyss_sim_data_bridge.sim_status", 0, 255, 1, 0, { integer: true }),
-      slider("sim_magnetic_field_x", "/abyss_sim_data_bridge.sim_magnetic_field_x", -1, 1, 0.001, 0),
-      slider("sim_magnetic_field_y", "/abyss_sim_data_bridge.sim_magnetic_field_y", -1, 1, 0.001, 0),
-      slider("sim_magnetic_field_z", "/abyss_sim_data_bridge.sim_magnetic_field_z", -1, 1, 0.001, 0),
+      slider("sim_temperature", "/abyss_sim_data_bridge.sim_temperature", -10, 60, 0.1, 25), // 仿真状态温度占位
+      slider("sim_status", "/abyss_sim_data_bridge.sim_status", 0, 255, 1, 0, { integer: true }), // 仿真状态码占位
+      slider("sim_magnetic_field_x", "/abyss_sim_data_bridge.sim_magnetic_field_x", -1, 1, 0.001, 0), // 仿真磁场 X
+      slider("sim_magnetic_field_y", "/abyss_sim_data_bridge.sim_magnetic_field_y", -1, 1, 0.001, 0), // 仿真磁场 Y
+      slider("sim_magnetic_field_z", "/abyss_sim_data_bridge.sim_magnetic_field_z", -1, 1, 0.001, 0), // 仿真磁场 Z
       ...pwmSliders("abyss_sim_data_bridge"),
     ],
   },
