@@ -6,6 +6,12 @@
 
 [English](README.md)
 
+## 水池实测
+
+[![水池中的 Abyss 水下机器人](docs/media/pool-test.webp)](docs/media/pool-motion.mp4)
+
+[观看水池运动视频（8 秒，MP4）](docs/media/pool-motion.mp4)
+
 ## 功能
 
 | 模块 | 已有实现 |

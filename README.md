@@ -6,6 +6,12 @@ The code and test records come from a 2026 underwater robotics course project.
 
 [简体中文](README.zh-CN.md)
 
+## Pool test
+
+[![Abyss underwater robot in the test pool](docs/media/pool-test.webp)](docs/media/pool-motion.mp4)
+
+[Watch the robot move in the pool (8 seconds, MP4)](docs/media/pool-motion.mp4)
+
 ## Features
 
 | Component | Current implementation |
