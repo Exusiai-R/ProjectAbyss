@@ -1,10 +1,10 @@
 # Project Abyss
 
+[English](README.en.md)
+
 六推进器水下机器人的 ROS 2 工作空间，支持手柄操控、定深控制、Gazebo 仿真和实时遥测。
 
 代码与测试记录来自 2026 年水下机器人课程项目。
-
-[English](README.md)
 
 ## 水池实测
 
